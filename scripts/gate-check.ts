@@ -73,6 +73,9 @@ const mathPackageDirs = [
   "packages/ecosystem-bridge/src",
   "packages/adoption-kit/src",
   "packages/adoption-registry/src",
+  "packages/conformance-passport/src",
+  "packages/merchant-catalog/src",
+  "packages/spec-portal/src",
 ];
 
 const mathPackageSources = [

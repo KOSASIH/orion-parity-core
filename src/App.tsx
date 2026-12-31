@@ -2,8 +2,8 @@
  * @license Apache-2.0
  * Copyright 2026 KOSASIH (kosasihg88@gmail.com) — Kuningan, West Java, Indonesia
  *
- * ORION-PARITY Command Center V11.0 — Sovereign Dual-Clearing Substrate (SDCS-Ω)
- * Connects all V1.0–V11.0 pure-TypeScript packages into one unified web app.
+ * ORION-PARITY Command Center V12.0 — Sovereign Dual-Clearing Substrate (SDCS-Ω)
+ * Connects all V1.0–V12.0 pure-TypeScript packages into one unified web app.
  */
 
 import { useEffect, useMemo, useState } from "react";
@@ -41,14 +41,16 @@ import type {
 import type { LiveFeedSnapshotV10 } from "../packages/live-feed-adapter/src/index.ts";
 import type { ImportedDatasetReport } from "../packages/dataset-importer/src/index.ts";
 import type { AdoptionProfileEntry } from "../packages/adoption-registry/src/index.ts";
+import type { ConformancePassportV12 } from "../packages/conformance-passport/src/index.ts";
+import type { MerchantCatalogItemInput } from "../packages/merchant-catalog/src/index.ts";
 import { COPY } from "./i18n.ts";
 import {
-  createDefaultPersistedStateV11,
-  exportV10RollbackSnapshot,
+  createDefaultPersistedStateV12,
+  exportV11RollbackSnapshot,
   hydrateDiodeToken,
-  loadPersistedStateV11,
-  type PersistedOrionStateV11,
-  savePersistedStateV11,
+  loadPersistedStateV12,
+  type PersistedOrionStateV12,
+  savePersistedStateV12,
   serializeDiodeToken,
   type StoredFederationLeg,
   type StoredPilotConfig,
@@ -91,6 +93,9 @@ import { SystemExplorerWorkbench } from "./components/SystemExplorerWorkbench.ts
 import { EcosystemBridgeWorkbench } from "./components/EcosystemBridgeWorkbench.tsx";
 import { AdoptionKitWorkbench } from "./components/AdoptionKitWorkbench.tsx";
 import { AdoptionRegistryWorkbench } from "./components/AdoptionRegistryWorkbench.tsx";
+import { ConformancePassportWorkbench } from "./components/ConformancePassportWorkbench.tsx";
+import { MerchantCatalogWorkbench } from "./components/MerchantCatalogWorkbench.tsx";
+import { OpenSpecPortalWorkbench } from "./components/OpenSpecPortalWorkbench.tsx";
 import { ProvenanceBadge } from "./components/ProvenanceBadge.tsx";
 
 const NAV_DOMAINS: ReadonlyArray<{ readonly indices: readonly number[] }> = [
@@ -98,12 +103,12 @@ const NAV_DOMAINS: ReadonlyArray<{ readonly indices: readonly number[] }> = [
   { indices: [6, 7, 8, 15, 16, 21, 22, 23] },
   { indices: [9, 10, 11, 12, 13, 14, 17, 18, 19] },
   { indices: [20, 24, 25, 26, 27, 28, 29] },
-  { indices: [30, 31, 32, 33, 34, 35] },
+  { indices: [30, 31, 32, 33, 34, 35, 36, 37, 38] },
 ];
 
 export default function App() {
-  const [state, setState] = useState<PersistedOrionStateV11>(() =>
-    loadPersistedStateV11()
+  const [state, setState] = useState<PersistedOrionStateV12>(() =>
+    loadPersistedStateV12()
   );
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [openDomains, setOpenDomains] = useState<Record<number, boolean>>({
@@ -115,7 +120,7 @@ export default function App() {
   });
 
   useEffect(() => {
-    savePersistedStateV11(state);
+    savePersistedStateV12(state);
   }, [state]);
 
   const copy = COPY[state.language];
@@ -262,12 +267,12 @@ export default function App() {
   const handleExportRollbackSnapshot = () => {
     const json =
       state.priorSnapshotJson ??
-      JSON.stringify(exportV10RollbackSnapshot(state), null, 2);
+      JSON.stringify(exportV11RollbackSnapshot(state), null, 2);
     const blob = new Blob([json], { type: "application/json;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `orion-parity-rollback-from-v11.json`;
+    a.download = `orion-parity-rollback-from-v12.json`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -275,7 +280,7 @@ export default function App() {
   // Mutating handlers (ALL guarded internally when auditorMode is true)
   const handleResetSandbox = () => {
     if (state.auditorMode) return;
-    const fresh = createDefaultPersistedStateV11();
+    const fresh = createDefaultPersistedStateV12();
     setState({
       ...fresh,
       language: state.language,
@@ -498,7 +503,7 @@ export default function App() {
   };
 
   const handleUpdateHealerSignals = (
-    healerSignals: PersistedOrionStateV11["healerSignals"]
+    healerSignals: PersistedOrionStateV12["healerSignals"]
   ) => {
     if (state.auditorMode) return;
     setState((prev) => ({ ...prev, healerSignals }));
@@ -542,6 +547,30 @@ export default function App() {
   ) => {
     if (state.auditorMode) return;
     setState((prev) => ({ ...prev, adoptionRegistry }));
+  };
+
+  const handleUpdatePassports = (
+    conformancePassports: ReadonlyArray<ConformancePassportV12>
+  ) => {
+    if (state.auditorMode) return;
+    setState((prev) => ({ ...prev, conformancePassports }));
+  };
+
+  const handleUpdateCatalogItems = (
+    merchantCatalogItems: ReadonlyArray<MerchantCatalogItemInput>
+  ) => {
+    if (state.auditorMode) return;
+    setState((prev) => ({ ...prev, merchantCatalogItems }));
+  };
+
+  const handleSimulateReserveCliff = () => {
+    if (state.auditorMode) return;
+    // Set reserves to exactly 9,999 bps of current circulating liabilities
+    const cliffReserves = (circulatingCbLiabilitiesUsdMicro * 9_999n) / 10_000n;
+    setState((prev) => ({
+      ...prev,
+      verifiedReservesUsdMicro: cliffReserves.toString(10),
+    }));
   };
 
   const activeTitle = copy.layerTitles[state.activeTab] ?? copy.layerTitles[0];
@@ -1213,6 +1242,39 @@ export default function App() {
                   auditorMode={state.auditorMode}
                   registry={state.adoptionRegistry}
                   onUpdateRegistry={handleUpdateAdoptionRegistry}
+                  downloadLabel={copy.downloadJson}
+                />
+              )}
+              {state.activeTab === 36 && (
+                <ConformancePassportWorkbench
+                  language={state.language}
+                  auditorMode={state.auditorMode}
+                  epoch={state.epoch}
+                  passports={state.conformancePassports}
+                  onUpdatePassports={handleUpdatePassports}
+                  downloadLabel={copy.downloadJson}
+                />
+              )}
+              {state.activeTab === 37 && (
+                <MerchantCatalogWorkbench
+                  language={state.language}
+                  currency={state.currency}
+                  auditorMode={state.auditorMode}
+                  verifiedReservesUsdMicro={verifiedReservesUsdMicro}
+                  circulatingCbLiabilitiesUsdMicro={circulatingCbLiabilitiesUsdMicro}
+                  fxUsdIdr={fxUsdIdr}
+                  liveFeedSnapshot={state.liveFeedSnapshot}
+                  items={state.merchantCatalogItems}
+                  onUpdateItems={handleUpdateCatalogItems}
+                  onTestReserveCliff={handleSimulateReserveCliff}
+                  downloadLabel={copy.downloadJson}
+                />
+              )}
+              {state.activeTab === 38 && (
+                <OpenSpecPortalWorkbench
+                  language={state.language}
+                  copyLabel={copy.copyPayload}
+                  copiedLabel={copy.copied}
                   downloadLabel={copy.downloadJson}
                 />
               )}

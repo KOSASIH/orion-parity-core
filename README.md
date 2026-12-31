@@ -54,7 +54,10 @@ Sovereign Dual-Clearing Substrate (**SDCS-Ω / ORION-PARITY**) — deterministic
 | `packages/ecosystem-bridge` | V11.0 Bridge | Multi-project adapter translating `PiDualTx`, `AETHER-PI (sPI/mPI)`, `pi-stable-revoluter-core`, and `custom` payloads into isolated `CB`/`NCB` journals with irreversible promotion rejection |
 | `packages/adoption-kit` | V11.0 Kit | Deterministic TypeScript SDK, REST Webhook, and Soroban Rust starter snippet generator plus `op-conformance/4.0` integer adoption checklist |
 | `packages/adoption-registry` | V11.0 Registry | Hash-chained `op-ecosystem/11.0` adoption profile registry & bundle verifier validated against `schemas/op-ecosystem-11.0.schema.json` |
-| `web/` & `src/` | UI (V11.0) | Responsive React + TypeScript + Tailwind CSS app with 5 collapsible domains, 36 views, provenance badges, `EN/ID`, `USD/IDR` live/fallback FX toggle, `AUDITOR` lock, and lossless `v1`–`v10` → `v11` migration |
+| `packages/conformance-passport` | V12.0 Passport | Offline `op-passport/12.0` builder & verifier binding adapter profile, conformance digest, compatibility score, epoch window, and 3-of-5 human/hardware reviewer approvals |
+| `packages/merchant-catalog` | V12.0 Catalog | Pure `BigInt` dual-value merchant catalog validator comparing `CB` consensus prices vs. provenance-labeled `NCB` market equivalents with `CIRCUIT_BREAKER_OPEN` gating |
+| `packages/spec-portal` | V12.0 Portal | Deterministic bilingual (`EN` / `ID`) Open-Spec compiler emitting schema index (`1.0`–`12.0`), invariant matrix, and integration checklists straight from canonical constants |
+| `web/` & `src/` | UI (V12.0) | Responsive React + TypeScript + Tailwind CSS app with 5 collapsible domains, 39 views, provenance badges, `EN/ID`, `USD/IDR` live/fallback FX toggle, `AUDITOR` lock, and lossless `v1`–`v11` → `v12` migration |
 
 ## Commands
 
@@ -87,6 +90,8 @@ pnpm run ecosystem:bridge -- --profile=aether-pi
 pnpm run ecosystem:bridge -- --profile=stable-revoluter
 pnpm run ecosystem:bridge -- --profile=custom
 pnpm run adoption:audit
+pnpm run passport:verify
+pnpm run catalog:check
 pnpm run sandbox:simulate -- --amount-micro-pi=1000000 --transition=CB_TO_NCB --currency=IDR
 pnpm run web:build
 ```

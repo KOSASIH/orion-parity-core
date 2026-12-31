@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://orion-parity.org/schemas/op-passport-12.0.schema.json",
+  "title": "ORION-PARITY Cross-Project Conformance Passport (op-passport/12.0)",
+  "description": "Offline conformance passport binding an ecosystem adapter profile, op-conformance/4.0 vector digest, integer compatibility score, epoch validity window, and 3-of-5 human/hardware reviewer approvals with AI_DIRECT_SIGNING locked to false.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "mode",
+    "aiDirectSigning",
+    "sourceLabel",
+    "passportId",
+    "projectSlug",
+    "projectName",
+    "adapterProfile",
+    "conformanceVenue",
+    "conformanceSchema",
+    "conformanceDigestSha256",
+    "ecosystemSchema",
+    "compatibilityScorePercent",
+    "issuedAtIso",
+    "validFromEpoch",
+    "validUntilEpoch",
+    "requiredQuorum",
+    "approvedCount",
+    "reviewerSlots",
+    "domesticRailsDecoupled",
+    "contentDigestSha256"
+  ],
+  "properties": {
+    "schema": { "const": "op-passport/12.0" },
+    "mode": { "const": "SIMULATION / SANDBOX" },
+    "aiDirectSigning": { "const": false },
+    "sourceLabel": {
+      "enum": ["SANDBOX_DETERMINISTIC", "USER_IMPORTED_FILE"]
+    },
+    "passportId": { "type": "string", "minLength": 1 },
+    "projectSlug": { "type": "string", "minLength": 1 },
+    "projectName": { "type": "string", "minLength": 1 },
+    "adapterProfile": {
+      "enum": ["pidualtx", "aether-pi", "stable-revoluter", "custom"]
+    },
+    "conformanceVenue": {
+      "enum": [
+        "EXCHANGE_DEPOSIT_GATEWAY",
+        "CUSTODIAN_VAULT_ADAPTER",
+        "WALLET_PROVIDER_SDK",
+        "DOMESTIC_RAIL_SIMULATOR"
+      ]
+    },
+    "conformanceSchema": { "const": "op-conformance/4.0" },
+    "conformanceDigestSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "ecosystemSchema": { "const": "op-ecosystem/11.0" },
+    "compatibilityScorePercent": { "type": "string", "pattern": "^(0|[1-9][0-9]*)$" },
+    "issuedAtIso": { "type": "string", "minLength": 10 },
+    "validFromEpoch": { "type": "integer", "minimum": 1 },
+    "validUntilEpoch": { "type": "integer", "minimum": 1 },
+    "requiredQuorum": { "const": 3 },
+    "approvedCount": { "type": "integer", "minimum": 3, "maximum": 5 },
+    "reviewerSlots": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["slotId", "role", "approved", "slotDigestSha256"],
+        "properties": {
+          "slotId": { "type": "string", "minLength": 1 },
+          "role": { "type": "string", "minLength": 1 },
+          "approved": { "type": "boolean" },
+          "slotDigestSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+        }
+      }
+    },
+    "domesticRailsDecoupled": {
+      "type": "array",
+      "minItems": 2,
+      "items": { "enum": ["BI-FAST", "QRIS"] }
+    },
+    "contentDigestSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+  }
+}

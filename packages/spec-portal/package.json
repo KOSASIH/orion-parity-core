@@ -1,0 +1,8 @@
+{
+  "name": "@orion-parity/spec-portal",
+  "version": "12.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts"
+}
