@@ -27,6 +27,8 @@ export interface UiCopy {
   readonly navTitleV7: string;
   readonly navTitleV8: string;
   readonly navTitleV9: string;
+  readonly navTitleV10: string;
+  readonly domainTitles: readonly string[];
   readonly footerNote: string;
   readonly summaryAmountLabel: string;
   readonly summaryPegLabel: string;
@@ -46,12 +48,12 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "Illustrative simulation only. Code does not force external exchanges or central banks to honor PEG_USD_MICRO. Fiat payout envelopes are blocked whenever reserve coverage is below 10,000 bps (100.00%).",
     auditorBanner:
       "AUDITOR read-only mode is active. All state-mutating controls are disabled in both UI and event handlers.",
-    brandSubtitle: "SDCS-Ω Substrate · V9.0",
+    brandSubtitle: "SDCS-Ω Substrate · V10.0",
     roleOperator: "Operator",
     roleAuditor: "Auditor",
     resetSandbox: "Reset",
     rollbackSnapshot: "Export Rollback JSON",
-    migratedNotice: "Migrated losslessly to v9",
+    migratedNotice: "Migrated losslessly to v10",
     navSections: [
       "01. ZK-MLN Lineage",
       "02. Parity Diode",
@@ -83,6 +85,9 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "28. Self-Healing Supervisor",
       "29. Quarantine Registry",
       "30. Remediation Playbook",
+      "31. Live Market & Spread",
+      "32. Dataset Importer",
+      "33. System Explorer & Export",
     ],
     navTitleV1: "Core Layers (V1.0)",
     navTitleV2: "Verification Suite (V2.0)",
@@ -93,6 +98,14 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
     navTitleV7: "Fuzz, Stress & Specs (V7.0)",
     navTitleV8: "Recovery & Release (V8.0)",
     navTitleV9: "Healing & Incidents (V9.0)",
+    navTitleV10: "Live Data & Explorer (V10.0)",
+    domainTitles: [
+      "Core Clearing & Ledger",
+      "Verification & Solvency",
+      "Pilot, Federation & Routing",
+      "Recovery, Audit & Incidents",
+      "Live Feeds, Data & Explorer",
+    ],
     footerNote: "KOSASIH · Kuningan, West Java · Apache-2.0",
     summaryAmountLabel: "Active Clearing Amount",
     summaryPegLabel: "Simulated Reference Peg",
@@ -132,6 +145,9 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "Self-Healing Fault Supervisor",
       "Lane Quarantine Registry",
       "Remediation Playbook Console (op-incident/9.0)",
+      "Live Public Market & Spread Monitor (op-live-feed/10.0)",
+      "Real Dataset Importer (CSV / JSON)",
+      "Unified System Explorer & Export Center",
     ],
     layerDescs: [
       "Constructs domain-separated SHA-256 Merkle trees separating CB and NCB origin classes while blinding raw user identifiers.",
@@ -164,6 +180,9 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "Inject single or compound faults (truncated WAL tail, 9,999 bps reserve drop, fork, equivocation, wash-loop) to verify keyless deterministic containment, 0n drift, and intact TAINTED_EXCHANGE state.",
       "Inspect isolated lanes and BigInt exposure totals inside the hash-chained registry and verify lock release requires 3-of-5 human/hardware approvals with aiDirectSigning locked false.",
       "Review deterministic step-by-step recovery playbooks, dry-run commands, rollback diff previews, and export digest-verified op-incident/9.0 reports.",
+      "Perform real read-only HTTP fetches for open-market PI (USD/IDR) and USD/IDR FX rates with SHA-256 response digests, honest UNAVAILABLE states offline, and exact BigInt spread math vs. PEG_USD_MICRO.",
+      "Import real CSV or JSON transaction logs client-side, enforce parity-diode CB/NCB classification and arbitrage cycle checks, and commit balanced double-entry journals into local state.",
+      "Search across imported transactions, live snapshots, quarantine records, and V1.0–V10.0 modules, then export verified JSON or formula-safe CSV bundles with AI_DIRECT_SIGNING locked false.",
     ],
   },
   ID: {
@@ -172,12 +191,12 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "Hanya simulasi ilustratif. Kode ini tidak memaksa bursa eksternal atau bank sentral mengakui PEG_USD_MICRO. Amplop pembayaran fiat diblokir jika cakupan cadangan di bawah 10.000 bps (100,00%).",
     auditorBanner:
       "Mode baca-saja AUDITOR aktif. Seluruh kontrol pengubah status dinonaktifkan pada antarmuka maupun event handler.",
-    brandSubtitle: "Substrat SDCS-Ω · V9.0",
+    brandSubtitle: "Substrat SDCS-Ω · V10.0",
     roleOperator: "Operator",
     roleAuditor: "Auditor",
     resetSandbox: "Atur Ulang",
     rollbackSnapshot: "Ekspor JSON Rollback",
-    migratedNotice: "Dimigrasikan ke v9",
+    migratedNotice: "Dimigrasikan ke v10",
     navSections: [
       "01. Silsilah ZK-MLN",
       "02. Dioda Paritas",
@@ -209,6 +228,9 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "28. Supervisor Pemulihan",
       "29. Registri Karantina",
       "30. Playbook Remediasi",
+      "31. Pasar Publik & Spread",
+      "32. Impor Dataset",
+      "33. Eksplorator & Ekspor",
     ],
     navTitleV1: "Lapisan Inti (V1.0)",
     navTitleV2: "Rangkaian Verifikasi (V2.0)",
@@ -219,6 +241,14 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
     navTitleV7: "Fuzz, Stres & Spek (V7.0)",
     navTitleV8: "Pemulihan & Rilis (V8.0)",
     navTitleV9: "Pemulihan Diri & Insiden (V9.0)",
+    navTitleV10: "Data Langsung & Eksplorator (V10.0)",
+    domainTitles: [
+      "Kliring Inti & Buku Besar",
+      "Verifikasi & Solvensi",
+      "Pilot, Federasi & Routing",
+      "Pemulihan, Audit & Insiden",
+      "Feed Publik, Data & Ekspor",
+    ],
     footerNote: "KOSASIH · Kuningan, Jawa Barat · Apache-2.0",
     summaryAmountLabel: "Nominal Kliring Aktif",
     summaryPegLabel: "Patokan Referensi Simulasi",
@@ -258,6 +288,9 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "Supervisor Pemulihan Diri Otomatis",
       "Registri Karantina Jalur",
       "Konsol Playbook Remediasi (op-incident/9.0)",
+      "Monitor Pasar Publik & Spread (op-live-feed/10.0)",
+      "Pengimpor Dataset Nyata (CSV / JSON)",
+      "Eksplorator Sistem Terpadu & Pusat Ekspor",
     ],
     layerDescs: [
       "Membangun pohon Merkle SHA-256 terpisah-domain yang membedakan asal CB dan NCB tanpa mengekspos identitas asli pengguna.",
@@ -290,6 +323,9 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "Suntik gangguan tunggal atau gabungan (WAL terpotong, penurunan cadangan 9.999 bps, fork, equivocation, siklus wash) untuk memastikan isolasi deterministik tanpa kunci, drift 0n, dan status TAINTED_EXCHANGE utuh.",
       "Periksa jalur terisolasi dan eksposur BigInt dalam registri berantai hash dan pastikan pembukaan kunci memerlukan persetujuan 3-dari-5 manusia/perangkat keras dengan aiDirectSigning false.",
       "Tinjau playbook pemulihan langkah demi langkah, perintah dry-run, pratinjau diff rollback, dan ekspor laporan op-incident/9.0 terverifikasi digest.",
+      "Jalankan pengambilan HTTP baca-saja nyata untuk harga pasar terbuka PI (USD/IDR) dan kurs USD/IDR dengan digest SHA-256, status UNAVAILABLE jujur saat offline, dan spread BigInt eksak terhadap PEG_USD_MICRO.",
+      "Impor log transaksi CSV atau JSON nyata di sisi klien, terapkan klasifikasi dioda paritas CB/NCB dan deteksi siklus arbitrase, lalu simpan jurnal ganda seimbang ke penyimpanan lokal.",
+      "Cari seluruh transaksi impor, snapshot langsung, catatan karantina, serta modul V1.0–V10.0, lalu ekspor bundel JSON terverifikasi atau CSV aman dengan AI_DIRECT_SIGNING terkunci false.",
     ],
   },
 };

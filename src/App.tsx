@@ -2,12 +2,12 @@
  * @license Apache-2.0
  * Copyright 2026 KOSASIH (kosasihg88@gmail.com) — Kuningan, West Java, Indonesia
  *
- * ORION-PARITY Command Center V9.0 — Sovereign Dual-Clearing Substrate (SDCS-Ω)
- * Connects all V1.0–V9.0 pure-TypeScript packages into one sandbox console.
+ * ORION-PARITY Command Center V10.0 — Sovereign Dual-Clearing Substrate (SDCS-Ω)
+ * Connects all V1.0–V10.0 pure-TypeScript packages into one unified web app.
  */
 
 import { useEffect, useMemo, useState } from "react";
-import { Download, Lock, Menu, RotateCcw, X } from "lucide-react";
+import { ChevronDown, ChevronRight, Download, Lock, Menu, RotateCcw, X } from "lucide-react";
 import {
   AI_DIRECT_SIGNING,
   computeIdrMicroFromUsdMicro,
@@ -38,14 +38,16 @@ import type {
   JurisdictionCode,
   JurisdictionRouteFormat,
 } from "../packages/jurisdiction-router/src/index.ts";
+import type { LiveFeedSnapshotV10 } from "../packages/live-feed-adapter/src/index.ts";
+import type { ImportedDatasetReport } from "../packages/dataset-importer/src/index.ts";
 import { COPY } from "./i18n.ts";
 import {
-  createDefaultPersistedStateV9,
-  exportV8RollbackSnapshot,
+  createDefaultPersistedStateV10,
+  exportV9RollbackSnapshot,
   hydrateDiodeToken,
-  loadPersistedStateV9,
-  type PersistedOrionStateV9,
-  savePersistedStateV9,
+  loadPersistedStateV10,
+  type PersistedOrionStateV10,
+  savePersistedStateV10,
   serializeDiodeToken,
   type StoredFederationLeg,
   type StoredPilotConfig,
@@ -82,21 +84,45 @@ import { ReproManifestWorkbench } from "./components/ReproManifestWorkbench.tsx"
 import { SelfHealerWorkbench } from "./components/SelfHealerWorkbench.tsx";
 import { QuarantineRegistryWorkbench } from "./components/QuarantineRegistryWorkbench.tsx";
 import { RemediationPlaybookWorkbench } from "./components/RemediationPlaybookWorkbench.tsx";
+import { LiveFeedWorkbench } from "./components/LiveFeedWorkbench.tsx";
+import { DatasetImporterWorkbench } from "./components/DatasetImporterWorkbench.tsx";
+import { SystemExplorerWorkbench } from "./components/SystemExplorerWorkbench.tsx";
+import { ProvenanceBadge } from "./components/ProvenanceBadge.tsx";
+
+const NAV_DOMAINS: ReadonlyArray<{ readonly indices: readonly number[] }> = [
+  { indices: [0, 1, 2, 3, 4, 5] },
+  { indices: [6, 7, 8, 15, 16, 21, 22, 23] },
+  { indices: [9, 10, 11, 12, 13, 14, 17, 18, 19] },
+  { indices: [20, 24, 25, 26, 27, 28, 29] },
+  { indices: [30, 31, 32] },
+];
 
 export default function App() {
-  const [state, setState] = useState<PersistedOrionStateV9>(() =>
-    loadPersistedStateV9()
+  const [state, setState] = useState<PersistedOrionStateV10>(() =>
+    loadPersistedStateV10()
   );
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [openDomains, setOpenDomains] = useState<Record<number, boolean>>({
+    0: true,
+    1: true,
+    2: true,
+    3: true,
+    4: true,
+  });
 
   useEffect(() => {
-    savePersistedStateV9(state);
+    savePersistedStateV10(state);
   }, [state]);
 
   const copy = COPY[state.language];
 
+  const liveFxActive =
+    state.fxRatePreference === "LIVE_PUBLIC_API" &&
+    state.liveFeedSnapshot?.fxSourceLabel === "LIVE_PUBLIC_API";
   const pegUsdMicro = BigInt(state.pegUsdMicro);
-  const fxUsdIdr = BigInt(state.fxUsdIdr);
+  const fxUsdIdr = liveFxActive && state.liveFeedSnapshot
+    ? BigInt(state.liveFeedSnapshot.fxUsdIdrWhole)
+    : BigInt(state.fxUsdIdr);
   const activeAmountMicroPi = BigInt(state.activeAmountMicroPi);
   const verifiedReservesUsdMicro = BigInt(state.verifiedReservesUsdMicro);
   const circulatingCbLiabilitiesUsdMicro = BigInt(
@@ -232,12 +258,12 @@ export default function App() {
   const handleExportRollbackSnapshot = () => {
     const json =
       state.priorSnapshotJson ??
-      JSON.stringify(exportV8RollbackSnapshot(state), null, 2);
+      JSON.stringify(exportV9RollbackSnapshot(state), null, 2);
     const blob = new Blob([json], { type: "application/json;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `orion-parity-rollback-from-v9.json`;
+    a.download = `orion-parity-rollback-from-v10.json`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -245,7 +271,7 @@ export default function App() {
   // Mutating handlers (ALL guarded internally when auditorMode is true)
   const handleResetSandbox = () => {
     if (state.auditorMode) return;
-    const fresh = createDefaultPersistedStateV9();
+    const fresh = createDefaultPersistedStateV10();
     setState({
       ...fresh,
       language: state.language,
@@ -468,40 +494,57 @@ export default function App() {
   };
 
   const handleUpdateHealerSignals = (
-    healerSignals: PersistedOrionStateV9["healerSignals"]
+    healerSignals: PersistedOrionStateV10["healerSignals"]
   ) => {
     if (state.auditorMode) return;
     setState((prev) => ({ ...prev, healerSignals }));
   };
 
+  const handleSaveLiveFeedSnapshot = (liveFeedSnapshot: LiveFeedSnapshotV10) => {
+    if (state.auditorMode) return;
+    setState((prev) => ({
+      ...prev,
+      liveFeedSnapshot,
+      fxRatePreference:
+        liveFeedSnapshot.fxSourceLabel === "LIVE_PUBLIC_API"
+          ? prev.fxRatePreference
+          : "FALLBACK_DEFAULT_RATE",
+    }));
+  };
+
+  const handleSelectFxPreference = (
+    fxRatePreference: "LIVE_PUBLIC_API" | "FALLBACK_DEFAULT_RATE"
+  ) => {
+    if (state.auditorMode) return;
+    if (
+      fxRatePreference === "LIVE_PUBLIC_API" &&
+      state.liveFeedSnapshot?.fxSourceLabel !== "LIVE_PUBLIC_API"
+    ) {
+      return;
+    }
+    setState((prev) => ({ ...prev, fxRatePreference }));
+  };
+
+  const handleCommitDataset = (report: ImportedDatasetReport) => {
+    if (state.auditorMode) return;
+    setState((prev) => ({
+      ...prev,
+      importedDatasets: [report, ...prev.importedDatasets].slice(0, 12),
+    }));
+  };
+
   const activeTitle = copy.layerTitles[state.activeTab] ?? copy.layerTitles[0];
   const activeDesc = copy.layerDescs[state.activeTab] ?? copy.layerDescs[0];
+  const activeProvenanceLabel =
+    state.activeTab === 30
+      ? "LIVE_PUBLIC_API"
+      : state.activeTab === 31
+        ? "USER_IMPORTED_FILE"
+        : "SANDBOX_DETERMINISTIC";
 
-  const renderNavGroup = (title: string, start: number, end: number) => (
-    <div className="space-y-0.5 pt-2 first:pt-0">
-      <div className="px-2.5 pb-1 text-[11px] font-medium text-slate-400">
-        {title}
-      </div>
-      {copy.navSections.slice(start, end).map((label, offset) => {
-        const idx = start + offset;
-        const active = state.activeTab === idx;
-        return (
-          <button
-            key={label}
-            type="button"
-            onClick={() => setActiveTab(idx)}
-            className={`w-full text-left px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap truncate ${
-              active
-                ? "bg-blue-50 text-blue-900 font-semibold"
-                : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
-            }`}
-          >
-            {label}
-          </button>
-        );
-      })}
-    </div>
-  );
+  const toggleDomain = (domainIdx: number) => {
+    setOpenDomains((prev) => ({ ...prev, [domainIdx]: !prev[domainIdx] }));
+  };
 
   const sidebarContent = (
     <div className="flex flex-col h-full bg-white border-r border-slate-200">
@@ -513,26 +556,51 @@ export default function App() {
       </div>
 
       <nav
-        className="flex-1 px-3 py-3 space-y-3 overflow-y-auto"
-        aria-label="Architecture layers"
+        className="flex-1 px-2.5 py-3 space-y-1.5 overflow-y-auto"
+        aria-label="Architecture domains"
       >
-        {renderNavGroup(copy.navTitleV1, 0, 6)}
-        <div className="border-t border-slate-100" />
-        {renderNavGroup(copy.navTitleV2, 6, 9)}
-        <div className="border-t border-slate-100" />
-        {renderNavGroup(copy.navTitleV3, 9, 12)}
-        <div className="border-t border-slate-100" />
-        {renderNavGroup(copy.navTitleV4, 12, 15)}
-        <div className="border-t border-slate-100" />
-        {renderNavGroup(copy.navTitleV5, 15, 18)}
-        <div className="border-t border-slate-100" />
-        {renderNavGroup(copy.navTitleV6, 18, 21)}
-        <div className="border-t border-slate-100" />
-        {renderNavGroup(copy.navTitleV7, 21, 24)}
-        <div className="border-t border-slate-100" />
-        {renderNavGroup(copy.navTitleV8, 24, 27)}
-        <div className="border-t border-slate-100" />
-        {renderNavGroup(copy.navTitleV9, 27, 30)}
+        {NAV_DOMAINS.map((domain, domainIdx) => {
+          const isOpen = openDomains[domainIdx] ?? true;
+          const domainTitle = copy.domainTitles[domainIdx] ?? `Domain ${domainIdx + 1}`;
+          return (
+            <div key={domainTitle} className="border-b border-slate-100 pb-1.5 last:border-b-0">
+              <button
+                type="button"
+                onClick={() => toggleDomain(domainIdx)}
+                className="w-full flex items-center justify-between px-2 py-1.5 text-[11px] font-semibold text-slate-500 hover:text-slate-900"
+              >
+                <span className="truncate">{domainTitle}</span>
+                {isOpen ? (
+                  <ChevronDown className="w-3.5 h-3.5 shrink-0" />
+                ) : (
+                  <ChevronRight className="w-3.5 h-3.5 shrink-0" />
+                )}
+              </button>
+              {isOpen && (
+                <div className="space-y-0.5 mt-0.5">
+                  {domain.indices.map((idx) => {
+                    const label = copy.navSections[idx] ?? `View ${idx + 1}`;
+                    const active = state.activeTab === idx;
+                    return (
+                      <button
+                        key={label}
+                        type="button"
+                        onClick={() => setActiveTab(idx)}
+                        className={`w-full text-left px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap truncate ${
+                          active
+                            ? "bg-blue-50 text-blue-900 font-semibold"
+                            : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          );
+        })}
       </nav>
 
       <div className="px-4 py-3.5 border-t border-slate-200 space-y-2 text-[11px] text-slate-500">
@@ -717,8 +785,11 @@ export default function App() {
             <div className="max-w-[1160px] mx-auto space-y-6">
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 border border-slate-200 bg-white divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
                 <div className="p-4">
-                  <div className="text-[11px] text-slate-500">
-                    {copy.summaryAmountLabel}
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] text-slate-500">
+                      {copy.summaryAmountLabel}
+                    </span>
+                    <ProvenanceBadge label="SANDBOX_DETERMINISTIC" />
                   </div>
                   <div className="font-mono tabular-nums text-base font-semibold text-slate-900 mt-1">
                     {formatMicroPi(activeAmountMicroPi, 6)}
@@ -729,20 +800,28 @@ export default function App() {
                 </div>
 
                 <div className="p-4">
-                  <div className="text-[11px] text-slate-500">
-                    {copy.summaryPegLabel}
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] text-slate-500">
+                      {copy.summaryPegLabel}
+                    </span>
+                    <ProvenanceBadge
+                      label={liveFxActive ? "LIVE_PUBLIC_API" : "FALLBACK_DEFAULT_RATE"}
+                    />
                   </div>
                   <div className="font-mono tabular-nums text-base font-semibold text-slate-900 mt-1">
                     {pegFormatted}
                   </div>
                   <div className="font-mono tabular-nums text-xs text-slate-500 mt-0.5">
-                    1 USD = Rp{state.fxUsdIdr} · 1n μPI = 314,159 μUSD
+                    1 USD = Rp{fxUsdIdr.toString(10)} · 1n μPI = 314,159 μUSD
                   </div>
                 </div>
 
                 <div className="p-4">
-                  <div className="text-[11px] text-slate-500">
-                    {copy.summaryCoverageLabel}
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] text-slate-500">
+                      {copy.summaryCoverageLabel}
+                    </span>
+                    <ProvenanceBadge label="SANDBOX_DETERMINISTIC" />
                   </div>
                   <div
                     className={`font-mono tabular-nums text-base font-semibold mt-1 ${
@@ -759,8 +838,11 @@ export default function App() {
                 </div>
 
                 <div className="p-4">
-                  <div className="text-[11px] text-slate-500">
-                    {copy.summaryQuorumLabel}
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] text-slate-500">
+                      {copy.summaryQuorumLabel}
+                    </span>
+                    <ProvenanceBadge label="SANDBOX_DETERMINISTIC" />
                   </div>
                   <div className="font-mono tabular-nums text-base font-semibold text-slate-900 mt-1">
                     {opEnvelope.quorum.approvedCount} / {opEnvelope.quorum.totalSigners}
@@ -771,10 +853,13 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="space-y-1">
-                <h1 className="text-xl font-semibold tracking-tight text-slate-900">
-                  {activeTitle}
-                </h1>
+              <div className="space-y-1.5">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <h1 className="text-xl font-semibold tracking-tight text-slate-900">
+                    {activeTitle}
+                  </h1>
+                  <ProvenanceBadge label={activeProvenanceLabel} />
+                </div>
                 <p className="text-sm text-slate-600 max-w-3xl">{activeDesc}</p>
               </div>
 
@@ -1066,6 +1151,36 @@ export default function App() {
                   epoch={state.epoch}
                   signals={state.healerSignals}
                   downloadLabel={copy.downloadJson}
+                />
+              )}
+              {state.activeTab === 30 && (
+                <LiveFeedWorkbench
+                  language={state.language}
+                  auditorMode={state.auditorMode}
+                  snapshot={state.liveFeedSnapshot}
+                  fxRatePreference={state.fxRatePreference}
+                  onSaveSnapshot={handleSaveLiveFeedSnapshot}
+                  onSelectFxPreference={handleSelectFxPreference}
+                  downloadLabel={copy.downloadJson}
+                />
+              )}
+              {state.activeTab === 31 && (
+                <DatasetImporterWorkbench
+                  language={state.language}
+                  auditorMode={state.auditorMode}
+                  epoch={state.epoch}
+                  committedDatasets={state.importedDatasets}
+                  onCommitDataset={handleCommitDataset}
+                />
+              )}
+              {state.activeTab === 32 && (
+                <SystemExplorerWorkbench
+                  language={state.language}
+                  epoch={state.epoch}
+                  liveFeedSnapshot={state.liveFeedSnapshot}
+                  importedDatasets={state.importedDatasets}
+                  healerSignals={state.healerSignals}
+                  onSelectTab={setActiveTab}
                 />
               )}
             </div>

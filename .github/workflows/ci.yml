@@ -1,4 +1,4 @@
-name: ORION-PARITY CI (V9.0)
+name: ORION-PARITY CI (V10.0)
 
 on:
   push:
@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   verify:
-    name: Typecheck, V1-V9 Tests, SDK, Gate, Pilot, Archive, Conformance, Federation, Solvency, Shadow, Atomic, Audit Pack, Fuzzer, Polyglot Vectors, WAL, Repro Release, Self-Healer & Incidents
+    name: Typecheck, V1-V10 Tests, SDK, Gate, Pilot, Archive, Conformance, Federation, Solvency, Shadow, Atomic, Audit Pack, Fuzzer, Polyglot Vectors, WAL, Repro Release, Self-Healer, Incidents, Live Feed & Importer
     runs-on: ubuntu-latest
 
     steps:
@@ -35,7 +35,7 @@ jobs:
       - name: Strict TypeScript typecheck
         run: pnpm run typecheck
 
-      - name: Run V1.0 through V9.0 invariant & property tests
+      - name: Run V1.0 through V10.0 invariant & property tests
         run: pnpm run test
 
       - name: Validate op-envelope/1.0 JSON Schema compliance
@@ -88,6 +88,12 @@ jobs:
 
       - name: Verify V9.0 Incident Report & Remediation Playbooks (op-incident/9.0)
         run: pnpm run incident:verify
+
+      - name: Verify V10.0 Live Public Market Feed adapter (mocked offline-safe CI)
+        run: pnpm run feed:check -- --mock-live && pnpm run feed:check -- --mock-offline
+
+      - name: Verify V10.0 CSV Dataset Importer & dual-book invariants
+        run: pnpm run data:import -- examples/sample-import.csv
 
       - name: Run CLI simulation smoke check
         run: pnpm run sandbox:simulate -- --amount-micro-pi=1000000 --transition=CB_TO_NCB --currency=IDR

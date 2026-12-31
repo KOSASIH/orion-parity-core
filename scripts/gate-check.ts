@@ -67,6 +67,9 @@ const mathPackageDirs = [
   "packages/quarantine-registry/src",
   "packages/self-healer/src",
   "packages/remediation-playbook/src",
+  "packages/live-feed-adapter/src",
+  "packages/dataset-importer/src",
+  "packages/app-runtime/src",
 ];
 
 const mathPackageSources = [
