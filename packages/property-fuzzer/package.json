@@ -1,0 +1,8 @@
+{
+  "name": "@orion-parity/property-fuzzer",
+  "version": "7.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts"
+}

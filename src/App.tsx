@@ -2,8 +2,8 @@
  * @license Apache-2.0
  * Copyright 2026 KOSASIH (kosasihg88@gmail.com) — Kuningan, West Java, Indonesia
  *
- * ORION-PARITY Command Center V6.0 — Sovereign Dual-Clearing Substrate (SDCS-Ω)
- * Connects all V1.0–V6.0 pure-TypeScript packages into one sandbox console.
+ * ORION-PARITY Command Center V7.0 — Sovereign Dual-Clearing Substrate (SDCS-Ω)
+ * Connects all V1.0–V7.0 pure-TypeScript packages into one sandbox console.
  */
 
 import { useEffect, useMemo, useState } from "react";
@@ -40,12 +40,12 @@ import type {
 } from "../packages/jurisdiction-router/src/index.ts";
 import { COPY } from "./i18n.ts";
 import {
-  createDefaultPersistedStateV6,
-  exportV5RollbackSnapshot,
+  createDefaultPersistedStateV7,
+  exportV6RollbackSnapshot,
   hydrateDiodeToken,
-  loadPersistedStateV6,
-  type PersistedOrionStateV6,
-  savePersistedStateV6,
+  loadPersistedStateV7,
+  type PersistedOrionStateV7,
+  savePersistedStateV7,
   serializeDiodeToken,
   type StoredFederationLeg,
   type StoredPilotConfig,
@@ -73,15 +73,18 @@ import { ShadowGatewayWorkbench } from "./components/ShadowGatewayWorkbench.tsx"
 import { AtomicNettingWorkbench } from "./components/AtomicNettingWorkbench.tsx";
 import { ArbitrageGuardWorkbench } from "./components/ArbitrageGuardWorkbench.tsx";
 import { AuditPackagerWorkbench } from "./components/AuditPackagerWorkbench.tsx";
+import { PropertyFuzzerWorkbench } from "./components/PropertyFuzzerWorkbench.tsx";
+import { FxStressWorkbench } from "./components/FxStressWorkbench.tsx";
+import { PolyglotVectorsWorkbench } from "./components/PolyglotVectorsWorkbench.tsx";
 
 export default function App() {
-  const [state, setState] = useState<PersistedOrionStateV6>(() =>
-    loadPersistedStateV6()
+  const [state, setState] = useState<PersistedOrionStateV7>(() =>
+    loadPersistedStateV7()
   );
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   useEffect(() => {
-    savePersistedStateV6(state);
+    savePersistedStateV7(state);
   }, [state]);
 
   const copy = COPY[state.language];
@@ -223,12 +226,12 @@ export default function App() {
   const handleExportRollbackSnapshot = () => {
     const json =
       state.priorSnapshotJson ??
-      JSON.stringify(exportV5RollbackSnapshot(state), null, 2);
+      JSON.stringify(exportV6RollbackSnapshot(state), null, 2);
     const blob = new Blob([json], { type: "application/json;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `orion-parity-rollback-from-v6.json`;
+    a.download = `orion-parity-rollback-from-v7.json`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -236,7 +239,7 @@ export default function App() {
   // Mutating handlers (ALL guarded internally when auditorMode is true)
   const handleResetSandbox = () => {
     if (state.auditorMode) return;
-    const fresh = createDefaultPersistedStateV6();
+    const fresh = createDefaultPersistedStateV7();
     setState({
       ...fresh,
       language: state.language,
@@ -441,6 +444,23 @@ export default function App() {
     setState((prev) => ({ ...prev, solvencyAccounts }));
   };
 
+  const handleUpdateFuzzConfig = (fuzzSeed: string, fuzzIterations: number) => {
+    if (state.auditorMode) return;
+    setState((prev) => ({ ...prev, fuzzSeed, fuzzIterations }));
+  };
+
+  const handleUpdateStressParams = (
+    stressRedemptionWaveBps: string,
+    stressIdrReserveMicro: string
+  ) => {
+    if (state.auditorMode) return;
+    setState((prev) => ({
+      ...prev,
+      stressRedemptionWaveBps,
+      stressIdrReserveMicro,
+    }));
+  };
+
   const activeTitle = copy.layerTitles[state.activeTab] ?? copy.layerTitles[0];
   const activeDesc = copy.layerDescs[state.activeTab] ?? copy.layerDescs[0];
 
@@ -494,6 +514,8 @@ export default function App() {
         {renderNavGroup(copy.navTitleV5, 15, 18)}
         <div className="border-t border-slate-100" />
         {renderNavGroup(copy.navTitleV6, 18, 21)}
+        <div className="border-t border-slate-100" />
+        {renderNavGroup(copy.navTitleV7, 21, 24)}
       </nav>
 
       <div className="px-4 py-3.5 border-t border-slate-200 space-y-2 text-[11px] text-slate-500">
@@ -955,6 +977,33 @@ export default function App() {
                   chaosSeedString={state.chaosSeed}
                   verifiedReservesUsdMicro={verifiedReservesUsdMicro}
                   solvencyAccounts={state.solvencyAccounts}
+                  downloadLabel={copy.downloadJson}
+                />
+              )}
+              {state.activeTab === 21 && (
+                <PropertyFuzzerWorkbench
+                  language={state.language}
+                  auditorMode={state.auditorMode}
+                  seedString={state.fuzzSeed}
+                  iterations={state.fuzzIterations}
+                  onUpdateConfig={handleUpdateFuzzConfig}
+                />
+              )}
+              {state.activeTab === 22 && (
+                <FxStressWorkbench
+                  language={state.language}
+                  auditorMode={state.auditorMode}
+                  pegUsdMicro={pegUsdMicro}
+                  redemptionWaveBps={state.stressRedemptionWaveBps}
+                  idrReserveMicro={state.stressIdrReserveMicro}
+                  onUpdateStressParams={handleUpdateStressParams}
+                />
+              )}
+              {state.activeTab === 23 && (
+                <PolyglotVectorsWorkbench
+                  language={state.language}
+                  copyLabel={copy.copyPayload}
+                  copiedLabel={copy.copied}
                   downloadLabel={copy.downloadJson}
                 />
               )}

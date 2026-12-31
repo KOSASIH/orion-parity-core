@@ -1,0 +1,171 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://orion-parity.org/schemas/op-vectors-7.0.schema.json",
+  "title": "ORION-PARITY Polyglot Verifier Test Vectors (op-vectors/7.0)",
+  "description": "Deterministic cross-language SHA-256 fixture bundle and verification pseudocode specs for Rust, Go, Python, and Kotlin implementers.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "mode",
+    "aiDirectSigning",
+    "canonicalTimestampIso",
+    "constants",
+    "lineageVectors",
+    "mathVectors",
+    "envelopeVectors",
+    "languageSpecs",
+    "contentDigestSha256"
+  ],
+  "properties": {
+    "schema": {
+      "const": "op-vectors/7.0"
+    },
+    "mode": {
+      "const": "SIMULATION / SANDBOX"
+    },
+    "aiDirectSigning": {
+      "const": false
+    },
+    "canonicalTimestampIso": {
+      "type": "string",
+      "minLength": 10
+    },
+    "constants": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "microScale",
+        "pegUsdMicro",
+        "defaultUsdIdrRate",
+        "minReserveBps"
+      ],
+      "properties": {
+        "microScale": { "type": "string", "pattern": "^(0|[1-9][0-9]*)$" },
+        "pegUsdMicro": { "type": "string", "pattern": "^(0|[1-9][0-9]*)$" },
+        "defaultUsdIdrRate": { "type": "string", "pattern": "^(0|[1-9][0-9]*)$" },
+        "minReserveBps": { "type": "string", "pattern": "^(0|[1-9][0-9]*)$" }
+      }
+    },
+    "lineageVectors": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "eventId",
+          "originClass",
+          "amountMicroPi",
+          "mixedNcbDustMicroPi",
+          "zkLineageRootSha256",
+          "expectedVerdict"
+        ],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "eventId": { "type": "string", "minLength": 1 },
+          "originClass": { "enum": ["CB", "NCB"] },
+          "amountMicroPi": { "type": "string", "pattern": "^(0|[1-9][0-9]*)$" },
+          "mixedNcbDustMicroPi": { "type": "string", "pattern": "^(0|[1-9][0-9]*)$" },
+          "zkLineageRootSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "expectedVerdict": {
+            "enum": [
+              "ALLOW_INTERNAL_CB",
+              "ROUTE_MARKET_NCB",
+              "REJECT_TAMPERED_LINEAGE"
+            ]
+          }
+        }
+      }
+    },
+    "mathVectors": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "amountMicroPi",
+          "pegUsdMicro",
+          "fxUsdIdr",
+          "expectedUsdMicro",
+          "expectedIdrMicro",
+          "reserveCoverageBps",
+          "expectedCircuitBreakerState",
+          "expectedFiatPayoutAllowed"
+        ],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "amountMicroPi": { "type": "string", "pattern": "^(0|[1-9][0-9]*)$" },
+          "pegUsdMicro": { "type": "string", "pattern": "^(0|[1-9][0-9]*)$" },
+          "fxUsdIdr": { "type": "string", "pattern": "^(0|[1-9][0-9]*)$" },
+          "expectedUsdMicro": { "type": "string", "pattern": "^(0|[1-9][0-9]*)$" },
+          "expectedIdrMicro": { "type": "string", "pattern": "^(0|[1-9][0-9]*)$" },
+          "reserveCoverageBps": { "type": "string", "pattern": "^(0|[1-9][0-9]*)$" },
+          "expectedCircuitBreakerState": {
+            "enum": ["CLOSED", "CIRCUIT_BREAKER_OPEN"]
+          },
+          "expectedFiatPayoutAllowed": { "type": "boolean" }
+        }
+      }
+    },
+    "envelopeVectors": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "epoch",
+          "provenanceClass",
+          "diodeState",
+          "amountMicroPi",
+          "canonicalDigestSha256",
+          "payloadDigestSha256",
+          "aiDirectSigning",
+          "expectedDigestMatch"
+        ],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "epoch": { "type": "integer", "minimum": 0 },
+          "provenanceClass": { "enum": ["CB", "NCB"] },
+          "diodeState": { "enum": ["LOCKED_INTERNAL", "TAINTED_EXCHANGE"] },
+          "amountMicroPi": { "type": "string", "pattern": "^(0|[1-9][0-9]*)$" },
+          "canonicalDigestSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "payloadDigestSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "aiDirectSigning": { "const": false },
+          "expectedDigestMatch": { "type": "boolean" }
+        }
+      }
+    },
+    "languageSpecs": {
+      "type": "array",
+      "minItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "language",
+          "displayName",
+          "bigIntType",
+          "sha256CrateOrStdlib",
+          "pseudocodeSpec"
+        ],
+        "properties": {
+          "language": { "enum": ["rust", "go", "python", "kotlin"] },
+          "displayName": { "type": "string", "minLength": 1 },
+          "bigIntType": { "type": "string", "minLength": 1 },
+          "sha256CrateOrStdlib": { "type": "string", "minLength": 1 },
+          "pseudocodeSpec": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "contentDigestSha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

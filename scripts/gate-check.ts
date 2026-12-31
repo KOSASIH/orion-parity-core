@@ -58,6 +58,9 @@ const mathPackageDirs = [
   "packages/atomic-netting/src",
   "packages/arbitrage-guard/src",
   "packages/audit-packager/src",
+  "packages/property-fuzzer/src",
+  "packages/fx-stress/src",
+  "packages/polyglot-vectors/src",
 ];
 
 const mathPackageSources = [

@@ -39,7 +39,10 @@ Sovereign Dual-Clearing Substrate (**SDCS-Ω / ORION-PARITY**) — deterministic
 | `packages/atomic-netting` | V6.0 Atomic | Deterministic 2PC (`PREPARE -> COMMIT | ABORT`) cross-epoch netting coordinator guaranteeing `0n` balance drift on abort |
 | `packages/arbitrage-guard` | V6.0 Policy | DFS cycle & wash-loop detector emitting `POLICY_ALLOW`, `POLICY_FORCE_NCB_TAINT`, or `POLICY_QUARANTINE_CYCLE` (`ERR_ARBITRAGE_CYCLE_DETECTED`) |
 | `packages/audit-packager` | V6.0 Audit | Portable `op-audit-pack/6.0` manifest packager linking V1.0–V6.0 digests with strict `USD` / `IDR` (`BI-FAST`, `QRIS`) separation |
-| `web/` & `src/` | UI (V6.0) | React + TypeScript + Tailwind CSS dashboard with 21 tabs, `EN/ID`, `USD/IDR`, `AUDITOR` lock, and lossless `v1`–`v5` → `v6` persistence |
+| `packages/property-fuzzer` | V7.0 Fuzz | Seeded `SplitMix64` `BigInt` property-based fuzzer (`1_000` default cases) with delta-shrinking minimal counterexample JSON export |
+| `packages/fx-stress` | V7.0 Stress | Integer-only `USD/IDR` rate shock (`15_000n`–`20_000n`) & redemption wave simulator tripping `CIRCUIT_BREAKER_OPEN` at `<= 9_999n` bps |
+| `packages/polyglot-vectors` | V7.0 Specs | Deterministic `op-vectors/7.0` fixture & pseudocode exporter for Rust, Go, Python, and Kotlin verifiers |
+| `web/` & `src/` | UI (V7.0) | React + TypeScript + Tailwind CSS dashboard with 24 tabs, `EN/ID`, `USD/IDR`, `AUDITOR` lock, and lossless `v1`–`v6` → `v7` persistence |
 
 ## Commands
 
@@ -58,6 +61,8 @@ pnpm run solvency:prove
 pnpm run shadow:replay
 pnpm run netting:atomic
 pnpm run audit:pack
+pnpm run fuzz:run
+pnpm run vectors:export
 pnpm run sandbox:simulate -- --amount-micro-pi=1000000 --transition=CB_TO_NCB --currency=IDR
 pnpm run web:build
 ```
