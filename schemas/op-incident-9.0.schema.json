@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://orion-parity.org/schemas/op-incident-9.0.schema.json",
+  "title": "ORION-PARITY Self-Healing & Remediation Incident Report (op-incident/9.0)",
+  "description": "Deterministic containment summary, quarantine registry digest, and human 3-of-5 remediation playbooks with AI_DIRECT_SIGNING locked to false.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "mode",
+    "aiDirectSigning",
+    "reportId",
+    "epoch",
+    "generatedAtIso",
+    "faultCount",
+    "containedCount",
+    "totalExposureMicroPi",
+    "supplyDriftMicroPi",
+    "taintedFlagsPreserved",
+    "circuitBreakerState",
+    "reserveCoverageBps",
+    "usdFiatPayoutAllowed",
+    "idrFiatPayoutAllowed",
+    "domesticRailsDecoupled",
+    "preStateRootSha256",
+    "postStateRootSha256",
+    "quarantineRegistryDigestSha256",
+    "playbooks",
+    "contentDigestSha256"
+  ],
+  "properties": {
+    "schema": { "const": "op-incident/9.0" },
+    "mode": { "const": "SIMULATION / SANDBOX" },
+    "aiDirectSigning": { "const": false },
+    "reportId": { "type": "string", "minLength": 1 },
+    "epoch": { "type": "integer", "minimum": 0 },
+    "generatedAtIso": { "type": "string", "minLength": 10 },
+    "faultCount": { "type": "integer", "minimum": 0 },
+    "containedCount": { "type": "integer", "minimum": 0 },
+    "totalExposureMicroPi": { "type": "string", "pattern": "^(0|[1-9][0-9]*)$" },
+    "supplyDriftMicroPi": { "const": "0" },
+    "taintedFlagsPreserved": { "const": true },
+    "circuitBreakerState": { "enum": ["CLOSED", "CIRCUIT_BREAKER_OPEN"] },
+    "reserveCoverageBps": { "type": "string", "pattern": "^(0|[1-9][0-9]*)$" },
+    "usdFiatPayoutAllowed": { "type": "boolean" },
+    "idrFiatPayoutAllowed": { "type": "boolean" },
+    "domesticRailsDecoupled": {
+      "type": "array",
+      "minItems": 2,
+      "items": { "enum": ["BI-FAST", "QRIS"] }
+    },
+    "preStateRootSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "postStateRootSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "quarantineRegistryDigestSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "playbooks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "incidentId",
+          "faultCode",
+          "laneId",
+          "orderedSteps",
+          "dryRunCommand",
+          "rollbackDiffPreview",
+          "humanQuorumChecklist"
+        ],
+        "properties": {
+          "incidentId": { "type": "string", "minLength": 1 },
+          "faultCode": { "type": "string", "minLength": 1 },
+          "laneId": { "type": "string", "minLength": 1 },
+          "orderedSteps": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "dryRunCommand": { "type": "string", "minLength": 1 },
+          "rollbackDiffPreview": { "type": "string", "minLength": 1 },
+          "humanQuorumChecklist": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "threshold",
+              "totalSigners",
+              "aiDirectSigning",
+              "requiredPostChecks"
+            ],
+            "properties": {
+              "threshold": { "const": 3 },
+              "totalSigners": { "const": 5 },
+              "aiDirectSigning": { "const": false },
+              "requiredPostChecks": {
+                "type": "array",
+                "minItems": 1,
+                "items": { "type": "string", "minLength": 1 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "contentDigestSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+  }
+}

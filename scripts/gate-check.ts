@@ -64,6 +64,9 @@ const mathPackageDirs = [
   "packages/wal-recovery/src",
   "packages/epoch-compactor/src",
   "packages/repro-attest/src",
+  "packages/quarantine-registry/src",
+  "packages/self-healer/src",
+  "packages/remediation-playbook/src",
 ];
 
 const mathPackageSources = [

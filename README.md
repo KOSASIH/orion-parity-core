@@ -45,7 +45,10 @@ Sovereign Dual-Clearing Substrate (**SDCS-Ω / ORION-PARITY**) — deterministic
 | `packages/wal-recovery` | V8.0 WAL | Append-only SHA-256 WAL & crash-recovery engine quarantining truncated tails with `0n` drift and intact `TAINTED_EXCHANGE` state |
 | `packages/epoch-compactor` | V8.0 Compact | Historical epoch checkpoint compactor rejecting omitted taint (`ERR_COMPACTION_TAINT_LOSS`) and `1n` μPI supply drift (`ERR_COMPACTION_SUPPLY_DRIFT`) |
 | `packages/repro-attest` | V8.0 Release | Deterministic `op-release/8.0` LF-normalized lexicographical manifest verifier with side-by-side hash tree diffing |
-| `web/` & `src/` | UI (V8.0) | React + TypeScript + Tailwind CSS dashboard with 27 tabs, `EN/ID`, `USD/IDR`, `AUDITOR` lock, and lossless `v1`–`v7` → `v8` persistence |
+| `packages/quarantine-registry` | V9.0 Registry | Append-only SHA-256 incident & lane-isolation ledger requiring `3-of-5` human/hardware quorum (`ERR_HEALER_QUORUM_REQUIRED`) to release locks |
+| `packages/self-healer` | V9.0 Healer | Keyless deterministic fault supervisor containing WAL, reserve cliff, fork, equivocation, and wash-loop signals with `0n` drift |
+| `packages/remediation-playbook` | V9.0 Playbook | Verifiable `op-incident/9.0` runbook & checklist generator with `aiDirectSigning: false` validated against `schemas/op-incident-9.0.schema.json` |
+| `web/` & `src/` | UI (V9.0) | React + TypeScript + Tailwind CSS dashboard with 30 tabs, `EN/ID`, `USD/IDR`, `AUDITOR` lock, and lossless `v1`–`v8` → `v9` persistence |
 
 ## Commands
 
@@ -68,6 +71,8 @@ pnpm run fuzz:run
 pnpm run vectors:export
 pnpm run wal:recover
 pnpm run release:verify
+pnpm run healer:drill
+pnpm run incident:verify
 pnpm run sandbox:simulate -- --amount-micro-pi=1000000 --transition=CB_TO_NCB --currency=IDR
 pnpm run web:build
 ```

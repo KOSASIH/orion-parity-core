@@ -26,6 +26,7 @@ export interface UiCopy {
   readonly navTitleV6: string;
   readonly navTitleV7: string;
   readonly navTitleV8: string;
+  readonly navTitleV9: string;
   readonly footerNote: string;
   readonly summaryAmountLabel: string;
   readonly summaryPegLabel: string;
@@ -45,12 +46,12 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "Illustrative simulation only. Code does not force external exchanges or central banks to honor PEG_USD_MICRO. Fiat payout envelopes are blocked whenever reserve coverage is below 10,000 bps (100.00%).",
     auditorBanner:
       "AUDITOR read-only mode is active. All state-mutating controls are disabled in both UI and event handlers.",
-    brandSubtitle: "SDCS-Ω Substrate · V8.0",
+    brandSubtitle: "SDCS-Ω Substrate · V9.0",
     roleOperator: "Operator",
     roleAuditor: "Auditor",
     resetSandbox: "Reset",
     rollbackSnapshot: "Export Rollback JSON",
-    migratedNotice: "Migrated losslessly to v8",
+    migratedNotice: "Migrated losslessly to v9",
     navSections: [
       "01. ZK-MLN Lineage",
       "02. Parity Diode",
@@ -79,6 +80,9 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "25. Crash-Recovery WAL",
       "26. Epoch Compactor",
       "27. Reproducible Manifest",
+      "28. Self-Healing Supervisor",
+      "29. Quarantine Registry",
+      "30. Remediation Playbook",
     ],
     navTitleV1: "Core Layers (V1.0)",
     navTitleV2: "Verification Suite (V2.0)",
@@ -88,6 +92,7 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
     navTitleV6: "Atomicity & Audit (V6.0)",
     navTitleV7: "Fuzz, Stress & Specs (V7.0)",
     navTitleV8: "Recovery & Release (V8.0)",
+    navTitleV9: "Healing & Incidents (V9.0)",
     footerNote: "KOSASIH · Kuningan, West Java · Apache-2.0",
     summaryAmountLabel: "Active Clearing Amount",
     summaryPegLabel: "Simulated Reference Peg",
@@ -124,6 +129,9 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "Crash-Recovery WAL Simulator",
       "Historical Epoch Checkpoint Compactor",
       "Reproducible Build Manifest (op-release/8.0)",
+      "Self-Healing Fault Supervisor",
+      "Lane Quarantine Registry",
+      "Remediation Playbook Console (op-incident/9.0)",
     ],
     layerDescs: [
       "Constructs domain-separated SHA-256 Merkle trees separating CB and NCB origin classes while blinding raw user identifiers.",
@@ -153,6 +161,9 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "Inject truncated tail bytes, mid-flight crashes, or out-of-order replay sequences into the append-only SHA-256 WAL and verify 0n balance drift and intact TAINTED_EXCHANGE state.",
       "Fold finalized multi-epoch CB and NCB histories into a compact checkpoint root while rejecting omitted taint transitions or even 1n micro-PI supply drift.",
       "Compare two normalized LF, lexicographically sorted build hash trees side by side, detect any mismatched artifact digest, and export op-release/8.0.",
+      "Inject single or compound faults (truncated WAL tail, 9,999 bps reserve drop, fork, equivocation, wash-loop) to verify keyless deterministic containment, 0n drift, and intact TAINTED_EXCHANGE state.",
+      "Inspect isolated lanes and BigInt exposure totals inside the hash-chained registry and verify lock release requires 3-of-5 human/hardware approvals with aiDirectSigning locked false.",
+      "Review deterministic step-by-step recovery playbooks, dry-run commands, rollback diff previews, and export digest-verified op-incident/9.0 reports.",
     ],
   },
   ID: {
@@ -161,12 +172,12 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "Hanya simulasi ilustratif. Kode ini tidak memaksa bursa eksternal atau bank sentral mengakui PEG_USD_MICRO. Amplop pembayaran fiat diblokir jika cakupan cadangan di bawah 10.000 bps (100,00%).",
     auditorBanner:
       "Mode baca-saja AUDITOR aktif. Seluruh kontrol pengubah status dinonaktifkan pada antarmuka maupun event handler.",
-    brandSubtitle: "Substrat SDCS-Ω · V8.0",
+    brandSubtitle: "Substrat SDCS-Ω · V9.0",
     roleOperator: "Operator",
     roleAuditor: "Auditor",
     resetSandbox: "Atur Ulang",
     rollbackSnapshot: "Ekspor JSON Rollback",
-    migratedNotice: "Dimigrasikan ke v8",
+    migratedNotice: "Dimigrasikan ke v9",
     navSections: [
       "01. Silsilah ZK-MLN",
       "02. Dioda Paritas",
@@ -195,6 +206,9 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "25. WAL Pemulihan Crash",
       "26. Kompaktor Epoch",
       "27. Manifes Reprodusibel",
+      "28. Supervisor Pemulihan",
+      "29. Registri Karantina",
+      "30. Playbook Remediasi",
     ],
     navTitleV1: "Lapisan Inti (V1.0)",
     navTitleV2: "Rangkaian Verifikasi (V2.0)",
@@ -204,6 +218,7 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
     navTitleV6: "Atomisitas & Audit (V6.0)",
     navTitleV7: "Fuzz, Stres & Spek (V7.0)",
     navTitleV8: "Pemulihan & Rilis (V8.0)",
+    navTitleV9: "Pemulihan Diri & Insiden (V9.0)",
     footerNote: "KOSASIH · Kuningan, Jawa Barat · Apache-2.0",
     summaryAmountLabel: "Nominal Kliring Aktif",
     summaryPegLabel: "Patokan Referensi Simulasi",
@@ -240,6 +255,9 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "Simulator WAL Pemulihan Crash",
       "Kompaktor Checkpoint Epoch Historis",
       "Manifes Build Reprodusibel (op-release/8.0)",
+      "Supervisor Pemulihan Diri Otomatis",
+      "Registri Karantina Jalur",
+      "Konsol Playbook Remediasi (op-incident/9.0)",
     ],
     layerDescs: [
       "Membangun pohon Merkle SHA-256 terpisah-domain yang membedakan asal CB dan NCB tanpa mengekspos identitas asli pengguna.",
@@ -269,6 +287,9 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "Suntik byte ekor terpotong, crash di tengah batch, atau urutan putar ulang acak ke WAL SHA-256 append-only dan pastikan drift saldo 0n serta status TAINTED_EXCHANGE tetap utuh.",
       "Lipat riwayat CB dan NCB multi-epoch terfinalisasi menjadi satu root checkpoint ringkas sembari menolak transisi taint yang hilang atau selisih pasokan 1n μPI.",
       "Bandingkan dua pohon hash build ber-LF terurut leksikografis secara berdampingan, deteksi perbedaan digest artefak, dan ekspor manifes op-release/8.0.",
+      "Suntik gangguan tunggal atau gabungan (WAL terpotong, penurunan cadangan 9.999 bps, fork, equivocation, siklus wash) untuk memastikan isolasi deterministik tanpa kunci, drift 0n, dan status TAINTED_EXCHANGE utuh.",
+      "Periksa jalur terisolasi dan eksposur BigInt dalam registri berantai hash dan pastikan pembukaan kunci memerlukan persetujuan 3-dari-5 manusia/perangkat keras dengan aiDirectSigning false.",
+      "Tinjau playbook pemulihan langkah demi langkah, perintah dry-run, pratinjau diff rollback, dan ekspor laporan op-incident/9.0 terverifikasi digest.",
     ],
   },
 };
