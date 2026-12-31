@@ -2,8 +2,8 @@
  * @license Apache-2.0
  * Copyright 2026 KOSASIH (kosasihg88@gmail.com) — Kuningan, West Java, Indonesia
  *
- * ORION-PARITY Command Center V4.0 — Sovereign Dual-Clearing Substrate (SDCS-Ω)
- * Connects all V1.0, V2.0, V3.0, and V4.0 pure-TypeScript packages into one sandbox console.
+ * ORION-PARITY Command Center V6.0 — Sovereign Dual-Clearing Substrate (SDCS-Ω)
+ * Connects all V1.0–V6.0 pure-TypeScript packages into one sandbox console.
  */
 
 import { useEffect, useMemo, useState } from "react";
@@ -40,16 +40,17 @@ import type {
 } from "../packages/jurisdiction-router/src/index.ts";
 import { COPY } from "./i18n.ts";
 import {
-  createDefaultPersistedStateV4,
-  exportV3RollbackSnapshot,
+  createDefaultPersistedStateV6,
+  exportV5RollbackSnapshot,
   hydrateDiodeToken,
-  loadPersistedStateV4,
-  type PersistedOrionStateV4,
-  savePersistedStateV4,
+  loadPersistedStateV6,
+  type PersistedOrionStateV6,
+  savePersistedStateV6,
   serializeDiodeToken,
   type StoredFederationLeg,
   type StoredPilotConfig,
   type StoredPilotState,
+  type StoredSolvencyAccount,
 } from "./state.ts";
 import { ZkLineageWorkbench } from "./components/ZkLineageWorkbench.tsx";
 import { ParityDiodeWorkbench } from "./components/ParityDiodeWorkbench.tsx";
@@ -66,15 +67,21 @@ import { ProofArchiveWorkbench } from "./components/ProofArchiveWorkbench.tsx";
 import { FederationMeshWorkbench } from "./components/FederationMeshWorkbench.tsx";
 import { ConformanceSuiteWorkbench } from "./components/ConformanceSuiteWorkbench.tsx";
 import { JurisdictionRouterWorkbench } from "./components/JurisdictionRouterWorkbench.tsx";
+import { BftFinalityWorkbench } from "./components/BftFinalityWorkbench.tsx";
+import { ZkSolvencyWorkbench } from "./components/ZkSolvencyWorkbench.tsx";
+import { ShadowGatewayWorkbench } from "./components/ShadowGatewayWorkbench.tsx";
+import { AtomicNettingWorkbench } from "./components/AtomicNettingWorkbench.tsx";
+import { ArbitrageGuardWorkbench } from "./components/ArbitrageGuardWorkbench.tsx";
+import { AuditPackagerWorkbench } from "./components/AuditPackagerWorkbench.tsx";
 
 export default function App() {
-  const [state, setState] = useState<PersistedOrionStateV4>(() =>
-    loadPersistedStateV4()
+  const [state, setState] = useState<PersistedOrionStateV6>(() =>
+    loadPersistedStateV6()
   );
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   useEffect(() => {
-    savePersistedStateV4(state);
+    savePersistedStateV6(state);
   }, [state]);
 
   const copy = COPY[state.language];
@@ -216,12 +223,12 @@ export default function App() {
   const handleExportRollbackSnapshot = () => {
     const json =
       state.priorSnapshotJson ??
-      JSON.stringify(exportV3RollbackSnapshot(state), null, 2);
+      JSON.stringify(exportV5RollbackSnapshot(state), null, 2);
     const blob = new Blob([json], { type: "application/json;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `orion-parity-rollback-from-v4.json`;
+    a.download = `orion-parity-rollback-from-v6.json`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -229,7 +236,7 @@ export default function App() {
   // Mutating handlers (ALL guarded internally when auditorMode is true)
   const handleResetSandbox = () => {
     if (state.auditorMode) return;
-    const fresh = createDefaultPersistedStateV4();
+    const fresh = createDefaultPersistedStateV6();
     setState({
       ...fresh,
       language: state.language,
@@ -416,6 +423,24 @@ export default function App() {
     setState((prev) => ({ ...prev, selectedJurisdictionRoute }));
   };
 
+  const handleToggleBftValidator = (validatorId: string) => {
+    if (state.auditorMode) return;
+    setState((prev) => {
+      const exists = prev.bftOnlineValidators.includes(validatorId);
+      const next = exists
+        ? prev.bftOnlineValidators.filter((id) => id !== validatorId)
+        : [...prev.bftOnlineValidators, validatorId];
+      return { ...prev, bftOnlineValidators: next };
+    });
+  };
+
+  const handleUpdateSolvencyAccounts = (
+    solvencyAccounts: ReadonlyArray<StoredSolvencyAccount>
+  ) => {
+    if (state.auditorMode) return;
+    setState((prev) => ({ ...prev, solvencyAccounts }));
+  };
+
   const activeTitle = copy.layerTitles[state.activeTab] ?? copy.layerTitles[0];
   const activeDesc = copy.layerDescs[state.activeTab] ?? copy.layerDescs[0];
 
@@ -465,6 +490,10 @@ export default function App() {
         {renderNavGroup(copy.navTitleV3, 9, 12)}
         <div className="border-t border-slate-100" />
         {renderNavGroup(copy.navTitleV4, 12, 15)}
+        <div className="border-t border-slate-100" />
+        {renderNavGroup(copy.navTitleV5, 15, 18)}
+        <div className="border-t border-slate-100" />
+        {renderNavGroup(copy.navTitleV6, 18, 21)}
       </nav>
 
       <div className="px-4 py-3.5 border-t border-slate-200 space-y-2 text-[11px] text-slate-500">
@@ -866,6 +895,67 @@ export default function App() {
                   onSelectRoute={handleSelectJurisdictionRoute}
                   copyLabel={copy.copyPayload}
                   copiedLabel={copy.copied}
+                />
+              )}
+              {state.activeTab === 15 && (
+                <BftFinalityWorkbench
+                  language={state.language}
+                  auditorMode={state.auditorMode}
+                  epoch={state.epoch}
+                  zkLineageRoot={lineageTree.root}
+                  onlineValidators={state.bftOnlineValidators}
+                  onToggleValidator={handleToggleBftValidator}
+                />
+              )}
+              {state.activeTab === 16 && (
+                <ZkSolvencyWorkbench
+                  language={state.language}
+                  currency={state.currency}
+                  auditorMode={state.auditorMode}
+                  epoch={state.epoch}
+                  pegUsdMicro={pegUsdMicro}
+                  fxUsdIdr={fxUsdIdr}
+                  verifiedReservesUsdMicro={verifiedReservesUsdMicro}
+                  accounts={state.solvencyAccounts}
+                  onUpdateAccounts={handleUpdateSolvencyAccounts}
+                  downloadLabel={copy.downloadJson}
+                />
+              )}
+              {state.activeTab === 17 && (
+                <ShadowGatewayWorkbench
+                  language={state.language}
+                  currency={state.currency}
+                  epoch={state.epoch}
+                  pegUsdMicro={pegUsdMicro}
+                  fxUsdIdr={fxUsdIdr}
+                  downloadLabel={copy.downloadJson}
+                />
+              )}
+              {state.activeTab === 18 && (
+                <AtomicNettingWorkbench
+                  language={state.language}
+                  auditorMode={state.auditorMode}
+                  epoch={state.epoch}
+                />
+              )}
+              {state.activeTab === 19 && (
+                <ArbitrageGuardWorkbench
+                  language={state.language}
+                  currency={state.currency}
+                  pegUsdMicro={pegUsdMicro}
+                  fxUsdIdr={fxUsdIdr}
+                />
+              )}
+              {state.activeTab === 20 && (
+                <AuditPackagerWorkbench
+                  language={state.language}
+                  epoch={state.epoch}
+                  ledger={state.ledger}
+                  activeEnvelope={opEnvelope}
+                  chaosSeedString={state.chaosSeed}
+                  verifiedReservesUsdMicro={verifiedReservesUsdMicro}
+                  solvencyAccounts={state.solvencyAccounts}
+                  downloadLabel={copy.downloadJson}
                 />
               )}
             </div>

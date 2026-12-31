@@ -1,4 +1,4 @@
-name: ORION-PARITY CI (V4.0)
+name: ORION-PARITY CI (V6.0)
 
 on:
   push:
@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   verify:
-    name: Typecheck, V1-V4 Tests, SDK, Gate, Pilot, Archive, Conformance & Federation
+    name: Typecheck, V1-V6 Tests, SDK, Gate, Pilot, Archive, Conformance, Federation, Solvency, Shadow, Atomic & Audit Pack
     runs-on: ubuntu-latest
 
     steps:
@@ -35,7 +35,7 @@ jobs:
       - name: Strict TypeScript typecheck
         run: pnpm run typecheck
 
-      - name: Run V1.0, V2.0, V3.0, and V4.0 invariant & property tests
+      - name: Run V1.0 through V6.0 invariant & property tests
         run: pnpm run test
 
       - name: Validate op-envelope/1.0 JSON Schema compliance
@@ -58,6 +58,18 @@ jobs:
 
       - name: Run V4.0 Federation Mesh & Router simulation
         run: pnpm run federation:simulate
+
+      - name: Prove V5.0 ZK-Solvency commitment & BFT checkpoint
+        run: pnpm run solvency:prove
+
+      - name: Run V5.0 Zero-Downtime Shadow Replay
+        run: pnpm run shadow:replay
+
+      - name: Run V6.0 Atomic Cross-Epoch Netting & Arbitrage Guard
+        run: pnpm run netting:atomic
+
+      - name: Package & verify V6.0 Regulatory Audit Pack (op-audit-pack/6.0)
+        run: pnpm run audit:pack
 
       - name: Run CLI simulation smoke check
         run: pnpm run sandbox:simulate -- --amount-micro-pi=1000000 --transition=CB_TO_NCB --currency=IDR

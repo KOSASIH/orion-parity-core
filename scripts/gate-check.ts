@@ -52,6 +52,12 @@ const mathPackageDirs = [
   "packages/federation-mesh/src",
   "packages/conformance-suite/src",
   "packages/jurisdiction-router/src",
+  "packages/bft-finality/src",
+  "packages/zk-solvency/src",
+  "packages/shadow-gateway/src",
+  "packages/atomic-netting/src",
+  "packages/arbitrage-guard/src",
+  "packages/audit-packager/src",
 ];
 
 const mathPackageSources = [

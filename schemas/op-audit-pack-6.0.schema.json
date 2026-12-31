@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/KOSASIH/orion-parity-core/schemas/op-audit-pack-6.0.schema.json",
+  "title": "ORION-PARITY Portable Regulatory Audit Pack (op-audit-pack/6.0)",
+  "description": "JSON Schema Draft 2020-12 validating op-audit-pack/6.0 bundles linking V1.0-V6.0 artifacts under a single canonical SHA-256 manifest root.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "mode",
+    "aiDirectSigning",
+    "packId",
+    "epoch",
+    "generatedAtIso",
+    "jurisdictionSeparation",
+    "artifactDigests",
+    "atomicNettingTranscript",
+    "arbitragePolicyReport",
+    "manifestRootSha256"
+  ],
+  "properties": {
+    "schema": { "const": "op-audit-pack/6.0" },
+    "mode": { "const": "SIMULATION / SANDBOX" },
+    "aiDirectSigning": { "const": false },
+    "packId": { "type": "string", "minLength": 4 },
+    "epoch": { "type": "integer", "minimum": 0 },
+    "generatedAtIso": { "type": "string", "minLength": 10 },
+    "jurisdictionSeparation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "digitalAssetBookIsolated",
+        "domesticIdrRailsDecoupled",
+        "domesticRails",
+        "crossBorderStandard",
+        "externalParityDisclaimer"
+      ],
+      "properties": {
+        "digitalAssetBookIsolated": { "const": true },
+        "domesticIdrRailsDecoupled": { "const": true },
+        "domesticRails": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "type": "string" }
+        },
+        "crossBorderStandard": { "type": "string", "minLength": 3 },
+        "externalParityDisclaimer": { "type": "string", "minLength": 10 }
+      }
+    },
+    "artifactDigests": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "opEnvelopeV1Sha256",
+        "opReadinessV2Sha256",
+        "opProofBundleV3Sha256",
+        "opConformanceV4Sha256",
+        "opSolvencyV5Sha256",
+        "atomicNettingV6Sha256",
+        "arbitragePolicyV6Sha256"
+      ],
+      "properties": {
+        "opEnvelopeV1Sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "opReadinessV2Sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "opProofBundleV3Sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "opConformanceV4Sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "opSolvencyV5Sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "atomicNettingV6Sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "arbitragePolicyV6Sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    },
+    "atomicNettingTranscript": { "type": "object" },
+    "arbitragePolicyReport": { "type": "object" },
+    "manifestRootSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+  }
+}

@@ -33,7 +33,13 @@ Sovereign Dual-Clearing Substrate (**SDCS-Ω / ORION-PARITY**) — deterministic
 | `packages/federation-mesh` | V4.0 Mesh | Multi-venue bilateral & multilateral `BigInt` netting engine enforcing isolated `CB`/`NCB` books, `0n` conservation, taint relay, and fork detection |
 | `packages/conformance-suite` | V4.0 Suite | Signed-free 7-vector `op-conformance/4.0` compliance runner validated against `schemas/op-conformance-4.0.schema.json` |
 | `packages/jurisdiction-router` | V4.0 Router | Policy-driven router for `pacs.008`, `camt.053`, `camt.054`, provenance webhook, `BI-FAST`, and `QRIS` with `ERR_JURISDICTION_RAIL_MIX` guard |
-| `web/` & `src/` | UI (V4.0) | React + TypeScript + Tailwind CSS dashboard with 15 tabs, `EN/ID`, `USD/IDR`, `AUDITOR` lock, and lossless `v1`/`v2`/`v3` → `v4` persistence |
+| `packages/bft-finality` | V5.0 BFT | Deterministic `N = 5, f = 1` (`quorum = 4`) finality kernel rejecting equivocation, quorum shortfalls, AI votes, and taint reversion |
+| `packages/zk-solvency` | V5.0 Solvency | Anonymized Merkle-sum liability vs. reserve attestor (`op-solvency/5.0`) rejecting negative leaves (`ERR_NEGATIVE_LIABILITY_LEAF`) |
+| `packages/shadow-gateway` | V5.0 Shadow | Zero-downtime read-only shadow replay gateway emitting deterministic parity diffs across `USD` and `IDR` rails |
+| `packages/atomic-netting` | V6.0 Atomic | Deterministic 2PC (`PREPARE -> COMMIT | ABORT`) cross-epoch netting coordinator guaranteeing `0n` balance drift on abort |
+| `packages/arbitrage-guard` | V6.0 Policy | DFS cycle & wash-loop detector emitting `POLICY_ALLOW`, `POLICY_FORCE_NCB_TAINT`, or `POLICY_QUARANTINE_CYCLE` (`ERR_ARBITRAGE_CYCLE_DETECTED`) |
+| `packages/audit-packager` | V6.0 Audit | Portable `op-audit-pack/6.0` manifest packager linking V1.0–V6.0 digests with strict `USD` / `IDR` (`BI-FAST`, `QRIS`) separation |
+| `web/` & `src/` | UI (V6.0) | React + TypeScript + Tailwind CSS dashboard with 21 tabs, `EN/ID`, `USD/IDR`, `AUDITOR` lock, and lossless `v1`–`v5` → `v6` persistence |
 
 ## Commands
 
@@ -48,6 +54,10 @@ pnpm run pilot:dry-run
 pnpm run archive:verify
 pnpm run conformance:run
 pnpm run federation:simulate
+pnpm run solvency:prove
+pnpm run shadow:replay
+pnpm run netting:atomic
+pnpm run audit:pack
 pnpm run sandbox:simulate -- --amount-micro-pi=1000000 --transition=CB_TO_NCB --currency=IDR
 pnpm run web:build
 ```
