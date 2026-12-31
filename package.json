@@ -1,7 +1,7 @@
 {
   "name": "orion-parity-core",
   "private": true,
-  "version": "10.0.0",
+  "version": "11.0.0",
   "license": "Apache-2.0",
   "author": "KOSASIH (kosasihg88@gmail.com) — Kuningan, West Java, Indonesia",
   "type": "module",
@@ -15,7 +15,7 @@
     "clean": "rm -rf dist web/dist server.js",
     "lint": "tsc --noEmit",
     "typecheck": "tsc -p tsconfig.monorepo.json --noEmit && tsc --noEmit",
-    "test": "tsx --test tests/invariants.test.ts tests/v2-invariants.test.ts tests/v3-invariants.test.ts tests/v4-invariants.test.ts tests/v5-invariants.test.ts tests/v6-invariants.test.ts tests/v7-invariants.test.ts tests/v8-invariants.test.ts tests/v9-invariants.test.ts tests/v10-invariants.test.ts",
+    "test": "tsx --test tests/invariants.test.ts tests/v2-invariants.test.ts tests/v3-invariants.test.ts tests/v4-invariants.test.ts tests/v5-invariants.test.ts tests/v6-invariants.test.ts tests/v7-invariants.test.ts tests/v8-invariants.test.ts tests/v9-invariants.test.ts tests/v10-invariants.test.ts tests/v11-invariants.test.ts",
     "validate:schema": "tsx scripts/validate-schema.ts",
     "sdk:verify": "tsx scripts/sdk-verify.ts",
     "gate:check": "tsx scripts/gate-check.ts",
@@ -35,6 +35,8 @@
     "incident:verify": "tsx scripts/incident-verify.ts",
     "feed:check": "tsx scripts/feed-check.ts",
     "data:import": "tsx scripts/data-import.ts",
+    "ecosystem:bridge": "tsx scripts/ecosystem-bridge.ts",
+    "adoption:audit": "tsx scripts/adoption-audit.ts",
     "sandbox:simulate": "tsx scripts/simulate.ts",
     "web:dev": "vite --config web/vite.config.ts --port=3000 --host=0.0.0.0",
     "web:build": "vite build --config web/vite.config.ts"

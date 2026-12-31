@@ -51,7 +51,10 @@ Sovereign Dual-Clearing Substrate (**SDCS-Ω / ORION-PARITY**) — deterministic
 | `packages/live-feed-adapter` | V10.0 Feed | Zero-dependency read-only HTTP client (`op-live-feed/10.0`) with pure-string `parseDecimalToMicroBigInt` parsing and honest `UNAVAILABLE` states offline |
 | `packages/dataset-importer` | V10.0 Import | Client-side & CLI CSV/JSON parser running `parity-diode`, `zk-lineage`, `dual-ledger`, and `arbitrage-guard` on every imported row |
 | `packages/app-runtime` | V10.0 Runtime | Unified runtime boundary, formula-safe CSV exporter, and digest-verified `orion-unified-export/10.0` bundle builder (`orion-parity-state-v10`) |
-| `web/` & `src/` | UI (V10.0) | Responsive React + TypeScript + Tailwind CSS app with 5 collapsible domains, 33 views, provenance badges, `EN/ID`, `USD/IDR` live/fallback FX toggle, `AUDITOR` lock, and lossless `v1`–`v9` → `v10` migration |
+| `packages/ecosystem-bridge` | V11.0 Bridge | Multi-project adapter translating `PiDualTx`, `AETHER-PI (sPI/mPI)`, `pi-stable-revoluter-core`, and `custom` payloads into isolated `CB`/`NCB` journals with irreversible promotion rejection |
+| `packages/adoption-kit` | V11.0 Kit | Deterministic TypeScript SDK, REST Webhook, and Soroban Rust starter snippet generator plus `op-conformance/4.0` integer adoption checklist |
+| `packages/adoption-registry` | V11.0 Registry | Hash-chained `op-ecosystem/11.0` adoption profile registry & bundle verifier validated against `schemas/op-ecosystem-11.0.schema.json` |
+| `web/` & `src/` | UI (V11.0) | Responsive React + TypeScript + Tailwind CSS app with 5 collapsible domains, 36 views, provenance badges, `EN/ID`, `USD/IDR` live/fallback FX toggle, `AUDITOR` lock, and lossless `v1`–`v10` → `v11` migration |
 
 ## Commands
 
@@ -79,6 +82,11 @@ pnpm run incident:verify
 pnpm run feed:check -- --mock-live
 pnpm run feed:check -- --mock-offline
 pnpm run data:import -- examples/sample-import.csv
+pnpm run ecosystem:bridge -- --profile=pidualtx
+pnpm run ecosystem:bridge -- --profile=aether-pi
+pnpm run ecosystem:bridge -- --profile=stable-revoluter
+pnpm run ecosystem:bridge -- --profile=custom
+pnpm run adoption:audit
 pnpm run sandbox:simulate -- --amount-micro-pi=1000000 --transition=CB_TO_NCB --currency=IDR
 pnpm run web:build
 ```

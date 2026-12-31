@@ -70,6 +70,9 @@ const mathPackageDirs = [
   "packages/live-feed-adapter/src",
   "packages/dataset-importer/src",
   "packages/app-runtime/src",
+  "packages/ecosystem-bridge/src",
+  "packages/adoption-kit/src",
+  "packages/adoption-registry/src",
 ];
 
 const mathPackageSources = [

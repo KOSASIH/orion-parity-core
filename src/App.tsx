@@ -2,8 +2,8 @@
  * @license Apache-2.0
  * Copyright 2026 KOSASIH (kosasihg88@gmail.com) — Kuningan, West Java, Indonesia
  *
- * ORION-PARITY Command Center V10.0 — Sovereign Dual-Clearing Substrate (SDCS-Ω)
- * Connects all V1.0–V10.0 pure-TypeScript packages into one unified web app.
+ * ORION-PARITY Command Center V11.0 — Sovereign Dual-Clearing Substrate (SDCS-Ω)
+ * Connects all V1.0–V11.0 pure-TypeScript packages into one unified web app.
  */
 
 import { useEffect, useMemo, useState } from "react";
@@ -40,14 +40,15 @@ import type {
 } from "../packages/jurisdiction-router/src/index.ts";
 import type { LiveFeedSnapshotV10 } from "../packages/live-feed-adapter/src/index.ts";
 import type { ImportedDatasetReport } from "../packages/dataset-importer/src/index.ts";
+import type { AdoptionProfileEntry } from "../packages/adoption-registry/src/index.ts";
 import { COPY } from "./i18n.ts";
 import {
-  createDefaultPersistedStateV10,
-  exportV9RollbackSnapshot,
+  createDefaultPersistedStateV11,
+  exportV10RollbackSnapshot,
   hydrateDiodeToken,
-  loadPersistedStateV10,
-  type PersistedOrionStateV10,
-  savePersistedStateV10,
+  loadPersistedStateV11,
+  type PersistedOrionStateV11,
+  savePersistedStateV11,
   serializeDiodeToken,
   type StoredFederationLeg,
   type StoredPilotConfig,
@@ -87,6 +88,9 @@ import { RemediationPlaybookWorkbench } from "./components/RemediationPlaybookWo
 import { LiveFeedWorkbench } from "./components/LiveFeedWorkbench.tsx";
 import { DatasetImporterWorkbench } from "./components/DatasetImporterWorkbench.tsx";
 import { SystemExplorerWorkbench } from "./components/SystemExplorerWorkbench.tsx";
+import { EcosystemBridgeWorkbench } from "./components/EcosystemBridgeWorkbench.tsx";
+import { AdoptionKitWorkbench } from "./components/AdoptionKitWorkbench.tsx";
+import { AdoptionRegistryWorkbench } from "./components/AdoptionRegistryWorkbench.tsx";
 import { ProvenanceBadge } from "./components/ProvenanceBadge.tsx";
 
 const NAV_DOMAINS: ReadonlyArray<{ readonly indices: readonly number[] }> = [
@@ -94,12 +98,12 @@ const NAV_DOMAINS: ReadonlyArray<{ readonly indices: readonly number[] }> = [
   { indices: [6, 7, 8, 15, 16, 21, 22, 23] },
   { indices: [9, 10, 11, 12, 13, 14, 17, 18, 19] },
   { indices: [20, 24, 25, 26, 27, 28, 29] },
-  { indices: [30, 31, 32] },
+  { indices: [30, 31, 32, 33, 34, 35] },
 ];
 
 export default function App() {
-  const [state, setState] = useState<PersistedOrionStateV10>(() =>
-    loadPersistedStateV10()
+  const [state, setState] = useState<PersistedOrionStateV11>(() =>
+    loadPersistedStateV11()
   );
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [openDomains, setOpenDomains] = useState<Record<number, boolean>>({
@@ -111,7 +115,7 @@ export default function App() {
   });
 
   useEffect(() => {
-    savePersistedStateV10(state);
+    savePersistedStateV11(state);
   }, [state]);
 
   const copy = COPY[state.language];
@@ -258,12 +262,12 @@ export default function App() {
   const handleExportRollbackSnapshot = () => {
     const json =
       state.priorSnapshotJson ??
-      JSON.stringify(exportV9RollbackSnapshot(state), null, 2);
+      JSON.stringify(exportV10RollbackSnapshot(state), null, 2);
     const blob = new Blob([json], { type: "application/json;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `orion-parity-rollback-from-v10.json`;
+    a.download = `orion-parity-rollback-from-v11.json`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -271,7 +275,7 @@ export default function App() {
   // Mutating handlers (ALL guarded internally when auditorMode is true)
   const handleResetSandbox = () => {
     if (state.auditorMode) return;
-    const fresh = createDefaultPersistedStateV10();
+    const fresh = createDefaultPersistedStateV11();
     setState({
       ...fresh,
       language: state.language,
@@ -494,7 +498,7 @@ export default function App() {
   };
 
   const handleUpdateHealerSignals = (
-    healerSignals: PersistedOrionStateV10["healerSignals"]
+    healerSignals: PersistedOrionStateV11["healerSignals"]
   ) => {
     if (state.auditorMode) return;
     setState((prev) => ({ ...prev, healerSignals }));
@@ -533,12 +537,19 @@ export default function App() {
     }));
   };
 
+  const handleUpdateAdoptionRegistry = (
+    adoptionRegistry: ReadonlyArray<AdoptionProfileEntry>
+  ) => {
+    if (state.auditorMode) return;
+    setState((prev) => ({ ...prev, adoptionRegistry }));
+  };
+
   const activeTitle = copy.layerTitles[state.activeTab] ?? copy.layerTitles[0];
   const activeDesc = copy.layerDescs[state.activeTab] ?? copy.layerDescs[0];
   const activeProvenanceLabel =
     state.activeTab === 30
       ? "LIVE_PUBLIC_API"
-      : state.activeTab === 31
+      : state.activeTab === 31 || state.activeTab === 33
         ? "USER_IMPORTED_FILE"
         : "SANDBOX_DETERMINISTIC";
 
@@ -1181,6 +1192,28 @@ export default function App() {
                   importedDatasets={state.importedDatasets}
                   healerSignals={state.healerSignals}
                   onSelectTab={setActiveTab}
+                />
+              )}
+              {state.activeTab === 33 && (
+                <EcosystemBridgeWorkbench
+                  language={state.language}
+                  epoch={state.epoch}
+                />
+              )}
+              {state.activeTab === 34 && (
+                <AdoptionKitWorkbench
+                  language={state.language}
+                  copyLabel={copy.copyPayload}
+                  copiedLabel={copy.copied}
+                />
+              )}
+              {state.activeTab === 35 && (
+                <AdoptionRegistryWorkbench
+                  language={state.language}
+                  auditorMode={state.auditorMode}
+                  registry={state.adoptionRegistry}
+                  onUpdateRegistry={handleUpdateAdoptionRegistry}
+                  downloadLabel={copy.downloadJson}
                 />
               )}
             </div>

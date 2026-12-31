@@ -1,4 +1,4 @@
-name: ORION-PARITY CI (V10.0)
+name: ORION-PARITY CI (V11.0)
 
 on:
   push:
@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   verify:
-    name: Typecheck, V1-V10 Tests, SDK, Gate, Pilot, Archive, Conformance, Federation, Solvency, Shadow, Atomic, Audit Pack, Fuzzer, Polyglot Vectors, WAL, Repro Release, Self-Healer, Incidents, Live Feed & Importer
+    name: Typecheck, V1-V11 Tests, SDK, Gate, Pilot, Archive, Conformance, Federation, Solvency, Shadow, Atomic, Audit Pack, Fuzzer, Polyglot Vectors, WAL, Repro Release, Self-Healer, Incidents, Live Feed, Importer, Ecosystem Bridge & Adoption Audit
     runs-on: ubuntu-latest
 
     steps:
@@ -35,7 +35,7 @@ jobs:
       - name: Strict TypeScript typecheck
         run: pnpm run typecheck
 
-      - name: Run V1.0 through V10.0 invariant & property tests
+      - name: Run V1.0 through V11.0 invariant & property tests
         run: pnpm run test
 
       - name: Validate op-envelope/1.0 JSON Schema compliance
@@ -94,6 +94,12 @@ jobs:
 
       - name: Verify V10.0 CSV Dataset Importer & dual-book invariants
         run: pnpm run data:import -- examples/sample-import.csv
+
+      - name: Verify V11.0 Ecosystem Bridge adapter translations (all 4 profiles)
+        run: pnpm run ecosystem:bridge -- --profile=pidualtx && pnpm run ecosystem:bridge -- --profile=aether-pi && pnpm run ecosystem:bridge -- --profile=stable-revoluter && pnpm run ecosystem:bridge -- --profile=custom
+
+      - name: Audit V11.0 Adoption Registry & op-ecosystem/11.0 schema
+        run: pnpm run adoption:audit
 
       - name: Run CLI simulation smoke check
         run: pnpm run sandbox:simulate -- --amount-micro-pi=1000000 --transition=CB_TO_NCB --currency=IDR

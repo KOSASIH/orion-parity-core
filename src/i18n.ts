@@ -28,6 +28,7 @@ export interface UiCopy {
   readonly navTitleV8: string;
   readonly navTitleV9: string;
   readonly navTitleV10: string;
+  readonly navTitleV11: string;
   readonly domainTitles: readonly string[];
   readonly footerNote: string;
   readonly summaryAmountLabel: string;
@@ -48,12 +49,12 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "Illustrative simulation only. Code does not force external exchanges or central banks to honor PEG_USD_MICRO. Fiat payout envelopes are blocked whenever reserve coverage is below 10,000 bps (100.00%).",
     auditorBanner:
       "AUDITOR read-only mode is active. All state-mutating controls are disabled in both UI and event handlers.",
-    brandSubtitle: "SDCS-Ω Substrate · V10.0",
+    brandSubtitle: "SDCS-Ω Substrate · V11.0",
     roleOperator: "Operator",
     roleAuditor: "Auditor",
     resetSandbox: "Reset",
     rollbackSnapshot: "Export Rollback JSON",
-    migratedNotice: "Migrated losslessly to v10",
+    migratedNotice: "Migrated losslessly to v11",
     navSections: [
       "01. ZK-MLN Lineage",
       "02. Parity Diode",
@@ -88,6 +89,9 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "31. Live Market & Spread",
       "32. Dataset Importer",
       "33. System Explorer & Export",
+      "34. Ecosystem Bridge",
+      "35. Adoption Kit Studio",
+      "36. Open Ecosystem Registry",
     ],
     navTitleV1: "Core Layers (V1.0)",
     navTitleV2: "Verification Suite (V2.0)",
@@ -99,12 +103,13 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
     navTitleV8: "Recovery & Release (V8.0)",
     navTitleV9: "Healing & Incidents (V9.0)",
     navTitleV10: "Live Data & Explorer (V10.0)",
+    navTitleV11: "Ecosystem Interop (V11.0)",
     domainTitles: [
       "Core Clearing & Ledger",
       "Verification & Solvency",
       "Pilot, Federation & Routing",
       "Recovery, Audit & Incidents",
-      "Live Feeds, Data & Explorer",
+      "Live Feeds, Ecosystem & Export",
     ],
     footerNote: "KOSASIH · Kuningan, West Java · Apache-2.0",
     summaryAmountLabel: "Active Clearing Amount",
@@ -148,6 +153,9 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "Live Public Market & Spread Monitor (op-live-feed/10.0)",
       "Real Dataset Importer (CSV / JSON)",
       "Unified System Explorer & Export Center",
+      "Ecosystem Project Bridge (PiDualTx / AETHER-PI / Revoluter)",
+      "Drop-In Adoption Kit Studio",
+      "Open Dual-Value Registry & Conformance Board (op-ecosystem/11.0)",
     ],
     layerDescs: [
       "Constructs domain-separated SHA-256 Merkle trees separating CB and NCB origin classes while blinding raw user identifiers.",
@@ -183,6 +191,9 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "Perform real read-only HTTP fetches for open-market PI (USD/IDR) and USD/IDR FX rates with SHA-256 response digests, honest UNAVAILABLE states offline, and exact BigInt spread math vs. PEG_USD_MICRO.",
       "Import real CSV or JSON transaction logs client-side, enforce parity-diode CB/NCB classification and arbitrage cycle checks, and commit balanced double-entry journals into local state.",
       "Search across imported transactions, live snapshots, quarantine records, and V1.0–V10.0 modules, then export verified JSON or formula-safe CSV bundles with AI_DIRECT_SIGNING locked false.",
+      "Translate external Dual Value System payloads (PiDualTx, AETHER-PI sPI/mPI, pi-stable-revoluter-core, custom DApps) into canonical CB/NCB journals while rejecting promotions and latching mixed batches to NCB.",
+      "Generate copy-ready TypeScript SDK, REST webhook, and Soroban Rust invariant specs pre-wired to BigInt micro-units and AI_DIRECT_SIGNING = false, scored against executable conformance checks.",
+      "Register local or imported community adapter profiles, verify op-conformance/4.0 digests inside a hash-chained catalog, and export signed-free op-ecosystem/11.0 JSON bundles.",
     ],
   },
   ID: {
@@ -191,12 +202,12 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "Hanya simulasi ilustratif. Kode ini tidak memaksa bursa eksternal atau bank sentral mengakui PEG_USD_MICRO. Amplop pembayaran fiat diblokir jika cakupan cadangan di bawah 10.000 bps (100,00%).",
     auditorBanner:
       "Mode baca-saja AUDITOR aktif. Seluruh kontrol pengubah status dinonaktifkan pada antarmuka maupun event handler.",
-    brandSubtitle: "Substrat SDCS-Ω · V10.0",
+    brandSubtitle: "Substrat SDCS-Ω · V11.0",
     roleOperator: "Operator",
     roleAuditor: "Auditor",
     resetSandbox: "Atur Ulang",
     rollbackSnapshot: "Ekspor JSON Rollback",
-    migratedNotice: "Dimigrasikan ke v10",
+    migratedNotice: "Dimigrasikan ke v11",
     navSections: [
       "01. Silsilah ZK-MLN",
       "02. Dioda Paritas",
@@ -231,6 +242,9 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "31. Pasar Publik & Spread",
       "32. Impor Dataset",
       "33. Eksplorator & Ekspor",
+      "34. Jembatan Ekosistem",
+      "35. Studio Kit Adopsi",
+      "36. Registri Ekosistem Terbuka",
     ],
     navTitleV1: "Lapisan Inti (V1.0)",
     navTitleV2: "Rangkaian Verifikasi (V2.0)",
@@ -242,12 +256,13 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
     navTitleV8: "Pemulihan & Rilis (V8.0)",
     navTitleV9: "Pemulihan Diri & Insiden (V9.0)",
     navTitleV10: "Data Langsung & Eksplorator (V10.0)",
+    navTitleV11: "Interoperabilitas Ekosistem (V11.0)",
     domainTitles: [
       "Kliring Inti & Buku Besar",
       "Verifikasi & Solvensi",
       "Pilot, Federasi & Routing",
       "Pemulihan, Audit & Insiden",
-      "Feed Publik, Data & Ekspor",
+      "Feed Publik, Ekosistem & Ekspor",
     ],
     footerNote: "KOSASIH · Kuningan, Jawa Barat · Apache-2.0",
     summaryAmountLabel: "Nominal Kliring Aktif",
@@ -291,6 +306,9 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "Monitor Pasar Publik & Spread (op-live-feed/10.0)",
       "Pengimpor Dataset Nyata (CSV / JSON)",
       "Eksplorator Sistem Terpadu & Pusat Ekspor",
+      "Jembatan Proyek Ekosistem (PiDualTx / AETHER-PI / Revoluter)",
+      "Studio Kit Adopsi Siap Pakai",
+      "Registri Nilai Ganda Terbuka & Papan Konformansi (op-ecosystem/11.0)",
     ],
     layerDescs: [
       "Membangun pohon Merkle SHA-256 terpisah-domain yang membedakan asal CB dan NCB tanpa mengekspos identitas asli pengguna.",
@@ -326,6 +344,9 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "Jalankan pengambilan HTTP baca-saja nyata untuk harga pasar terbuka PI (USD/IDR) dan kurs USD/IDR dengan digest SHA-256, status UNAVAILABLE jujur saat offline, dan spread BigInt eksak terhadap PEG_USD_MICRO.",
       "Impor log transaksi CSV atau JSON nyata di sisi klien, terapkan klasifikasi dioda paritas CB/NCB dan deteksi siklus arbitrase, lalu simpan jurnal ganda seimbang ke penyimpanan lokal.",
       "Cari seluruh transaksi impor, snapshot langsung, catatan karantina, serta modul V1.0–V10.0, lalu ekspor bundel JSON terverifikasi atau CSV aman dengan AI_DIRECT_SIGNING terkunci false.",
+      "Terjemahkan payload Dual Value System eksternal (PiDualTx, AETHER-PI sPI/mPI, pi-stable-revoluter-core, DApp kustom) menjadi jurnal CB/NCB kanonis sembari menolak promosi dan mengunci batch campuran ke NCB.",
+      "Hasilkan cuplikan integrasi TypeScript SDK, kontrak webhook REST, dan spesifikasi invarian Soroban Rust dengan BigInt mikro-unit serta AI_DIRECT_SIGNING = false yang dinilai oleh uji konformansi.",
+      "Daftarkan profil adapter komunitas lokal atau impor, verifikasi digest op-conformance/4.0 di dalam katalog berantai hash, dan ekspor bundel JSON op-ecosystem/11.0.",
     ],
   },
 };
