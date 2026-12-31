@@ -25,6 +25,7 @@ export interface UiCopy {
   readonly navTitleV5: string;
   readonly navTitleV6: string;
   readonly navTitleV7: string;
+  readonly navTitleV8: string;
   readonly footerNote: string;
   readonly summaryAmountLabel: string;
   readonly summaryPegLabel: string;
@@ -44,12 +45,12 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "Illustrative simulation only. Code does not force external exchanges or central banks to honor PEG_USD_MICRO. Fiat payout envelopes are blocked whenever reserve coverage is below 10,000 bps (100.00%).",
     auditorBanner:
       "AUDITOR read-only mode is active. All state-mutating controls are disabled in both UI and event handlers.",
-    brandSubtitle: "SDCS-Ω Substrate · V7.0",
+    brandSubtitle: "SDCS-Ω Substrate · V8.0",
     roleOperator: "Operator",
     roleAuditor: "Auditor",
     resetSandbox: "Reset",
     rollbackSnapshot: "Export Rollback JSON",
-    migratedNotice: "Migrated losslessly to v7",
+    migratedNotice: "Migrated losslessly to v8",
     navSections: [
       "01. ZK-MLN Lineage",
       "02. Parity Diode",
@@ -75,6 +76,9 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "22. Property Fuzzer",
       "23. FX & Reserve Stress",
       "24. Polyglot Vectors",
+      "25. Crash-Recovery WAL",
+      "26. Epoch Compactor",
+      "27. Reproducible Manifest",
     ],
     navTitleV1: "Core Layers (V1.0)",
     navTitleV2: "Verification Suite (V2.0)",
@@ -83,6 +87,7 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
     navTitleV5: "Finality & Migration (V5.0)",
     navTitleV6: "Atomicity & Audit (V6.0)",
     navTitleV7: "Fuzz, Stress & Specs (V7.0)",
+    navTitleV8: "Recovery & Release (V8.0)",
     footerNote: "KOSASIH · Kuningan, West Java · Apache-2.0",
     summaryAmountLabel: "Active Clearing Amount",
     summaryPegLabel: "Simulated Reference Peg",
@@ -116,6 +121,9 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "Deterministic Property-Based Fuzzer",
       "FX & Reserve Liquidity Stress Desk",
       "Polyglot Test Vector Exporter (op-vectors/7.0)",
+      "Crash-Recovery WAL Simulator",
+      "Historical Epoch Checkpoint Compactor",
+      "Reproducible Build Manifest (op-release/8.0)",
     ],
     layerDescs: [
       "Constructs domain-separated SHA-256 Merkle trees separating CB and NCB origin classes while blinding raw user identifiers.",
@@ -142,6 +150,9 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "Run seeded SplitMix64 BigInt property-based traces across internal clearing, exchange hops, splits, NCB dust merges, and quorum shortfalls. Inspect minimal shrunk counterexamples on fault injection.",
       "Evaluate integer-only USD/IDR rate shocks (15,000–20,000 IDR) and redemption waves against mixed reserves. Verify automatic CIRCUIT_BREAKER_OPEN below 10,000 bps and decoupled BI-FAST / QRIS rails.",
       "Preview and export deterministic SHA-256 cross-language test vectors and reference verification pseudocode for Rust, Go, Python, and Kotlin implementers.",
+      "Inject truncated tail bytes, mid-flight crashes, or out-of-order replay sequences into the append-only SHA-256 WAL and verify 0n balance drift and intact TAINTED_EXCHANGE state.",
+      "Fold finalized multi-epoch CB and NCB histories into a compact checkpoint root while rejecting omitted taint transitions or even 1n micro-PI supply drift.",
+      "Compare two normalized LF, lexicographically sorted build hash trees side by side, detect any mismatched artifact digest, and export op-release/8.0.",
     ],
   },
   ID: {
@@ -150,12 +161,12 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "Hanya simulasi ilustratif. Kode ini tidak memaksa bursa eksternal atau bank sentral mengakui PEG_USD_MICRO. Amplop pembayaran fiat diblokir jika cakupan cadangan di bawah 10.000 bps (100,00%).",
     auditorBanner:
       "Mode baca-saja AUDITOR aktif. Seluruh kontrol pengubah status dinonaktifkan pada antarmuka maupun event handler.",
-    brandSubtitle: "Substrat SDCS-Ω · V7.0",
+    brandSubtitle: "Substrat SDCS-Ω · V8.0",
     roleOperator: "Operator",
     roleAuditor: "Auditor",
     resetSandbox: "Atur Ulang",
     rollbackSnapshot: "Ekspor JSON Rollback",
-    migratedNotice: "Dimigrasikan ke v7",
+    migratedNotice: "Dimigrasikan ke v8",
     navSections: [
       "01. Silsilah ZK-MLN",
       "02. Dioda Paritas",
@@ -181,6 +192,9 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "22. Property Fuzzer",
       "23. Stres FX & Cadangan",
       "24. Vektor Poliglot",
+      "25. WAL Pemulihan Crash",
+      "26. Kompaktor Epoch",
+      "27. Manifes Reprodusibel",
     ],
     navTitleV1: "Lapisan Inti (V1.0)",
     navTitleV2: "Rangkaian Verifikasi (V2.0)",
@@ -189,6 +203,7 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
     navTitleV5: "Finalitas & Migrasi (V5.0)",
     navTitleV6: "Atomisitas & Audit (V6.0)",
     navTitleV7: "Fuzz, Stres & Spek (V7.0)",
+    navTitleV8: "Pemulihan & Rilis (V8.0)",
     footerNote: "KOSASIH · Kuningan, Jawa Barat · Apache-2.0",
     summaryAmountLabel: "Nominal Kliring Aktif",
     summaryPegLabel: "Patokan Referensi Simulasi",
@@ -222,6 +237,9 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "Property-Based Fuzzer Deterministik",
       "Meja Stres FX & Likuiditas Cadangan",
       "Pengekspor Vektor Uji Poliglot (op-vectors/7.0)",
+      "Simulator WAL Pemulihan Crash",
+      "Kompaktor Checkpoint Epoch Historis",
+      "Manifes Build Reprodusibel (op-release/8.0)",
     ],
     layerDescs: [
       "Membangun pohon Merkle SHA-256 terpisah-domain yang membedakan asal CB dan NCB tanpa mengekspos identitas asli pengguna.",
@@ -248,6 +266,9 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "Jalankan jejak acak ber-seed SplitMix64 BigInt lintas kliring internal, bursa eksternal, split, pencampuran debu NCB, dan kekurangan kuorum. Periksa contoh balik minimal saat gangguan disuntikkan.",
       "Evaluasi guncangan kurs USD/IDR integer (15.000–20.000 IDR) dan gelombang penebusan terhadap cadangan campuran. Pastikan CIRCUIT_BREAKER_OPEN aktif di bawah 10.000 bps dengan pemisahan rel BI-FAST / QRIS.",
       "Pratinjau dan ekspor vektor uji lintas bahasa SHA-256 deterministik serta pseudocode verifikasi referensi untuk implementer Rust, Go, Python, dan Kotlin.",
+      "Suntik byte ekor terpotong, crash di tengah batch, atau urutan putar ulang acak ke WAL SHA-256 append-only dan pastikan drift saldo 0n serta status TAINTED_EXCHANGE tetap utuh.",
+      "Lipat riwayat CB dan NCB multi-epoch terfinalisasi menjadi satu root checkpoint ringkas sembari menolak transisi taint yang hilang atau selisih pasokan 1n μPI.",
+      "Bandingkan dua pohon hash build ber-LF terurut leksikografis secara berdampingan, deteksi perbedaan digest artefak, dan ekspor manifes op-release/8.0.",
     ],
   },
 };

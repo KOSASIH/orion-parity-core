@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://orion-parity.org/schemas/op-release-8.0.schema.json",
+  "title": "ORION-PARITY Reproducible Release Manifest (op-release/8.0)",
+  "description": "Deterministic SHA-256 build and schema manifest with LF line-ending normalization, lexicographical path sorting, and AI_DIRECT_SIGNING locked to false.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "mode",
+    "aiDirectSigning",
+    "releaseVersion",
+    "lineEndingNormalization",
+    "pathSorting",
+    "artifactCount",
+    "schemaCount",
+    "artifacts",
+    "manifestRootSha256"
+  ],
+  "properties": {
+    "schema": {
+      "const": "op-release/8.0"
+    },
+    "mode": {
+      "const": "SIMULATION / SANDBOX"
+    },
+    "aiDirectSigning": {
+      "const": false
+    },
+    "releaseVersion": {
+      "const": "8.0.0"
+    },
+    "lineEndingNormalization": {
+      "const": "LF"
+    },
+    "pathSorting": {
+      "const": "LEXICOGRAPHICAL_UTF16"
+    },
+    "artifactCount": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "schemaCount": {
+      "type": "integer",
+      "minimum": 8
+    },
+    "artifacts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "kind", "normalizedBytes", "sha256"],
+        "properties": {
+          "path": { "type": "string", "minLength": 1 },
+          "kind": { "enum": ["SCHEMA", "PACKAGE_SOURCE", "CONFIG"] },
+          "normalizedBytes": { "type": "integer", "minimum": 0 },
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+        }
+      }
+    },
+    "manifestRootSha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

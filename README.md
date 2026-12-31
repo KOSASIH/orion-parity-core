@@ -42,7 +42,10 @@ Sovereign Dual-Clearing Substrate (**SDCS-Ω / ORION-PARITY**) — deterministic
 | `packages/property-fuzzer` | V7.0 Fuzz | Seeded `SplitMix64` `BigInt` property-based fuzzer (`1_000` default cases) with delta-shrinking minimal counterexample JSON export |
 | `packages/fx-stress` | V7.0 Stress | Integer-only `USD/IDR` rate shock (`15_000n`–`20_000n`) & redemption wave simulator tripping `CIRCUIT_BREAKER_OPEN` at `<= 9_999n` bps |
 | `packages/polyglot-vectors` | V7.0 Specs | Deterministic `op-vectors/7.0` fixture & pseudocode exporter for Rust, Go, Python, and Kotlin verifiers |
-| `web/` & `src/` | UI (V7.0) | React + TypeScript + Tailwind CSS dashboard with 24 tabs, `EN/ID`, `USD/IDR`, `AUDITOR` lock, and lossless `v1`–`v6` → `v7` persistence |
+| `packages/wal-recovery` | V8.0 WAL | Append-only SHA-256 WAL & crash-recovery engine quarantining truncated tails with `0n` drift and intact `TAINTED_EXCHANGE` state |
+| `packages/epoch-compactor` | V8.0 Compact | Historical epoch checkpoint compactor rejecting omitted taint (`ERR_COMPACTION_TAINT_LOSS`) and `1n` μPI supply drift (`ERR_COMPACTION_SUPPLY_DRIFT`) |
+| `packages/repro-attest` | V8.0 Release | Deterministic `op-release/8.0` LF-normalized lexicographical manifest verifier with side-by-side hash tree diffing |
+| `web/` & `src/` | UI (V8.0) | React + TypeScript + Tailwind CSS dashboard with 27 tabs, `EN/ID`, `USD/IDR`, `AUDITOR` lock, and lossless `v1`–`v7` → `v8` persistence |
 
 ## Commands
 
@@ -63,6 +66,8 @@ pnpm run netting:atomic
 pnpm run audit:pack
 pnpm run fuzz:run
 pnpm run vectors:export
+pnpm run wal:recover
+pnpm run release:verify
 pnpm run sandbox:simulate -- --amount-micro-pi=1000000 --transition=CB_TO_NCB --currency=IDR
 pnpm run web:build
 ```

@@ -1,4 +1,4 @@
-name: ORION-PARITY CI (V7.0)
+name: ORION-PARITY CI (V8.0)
 
 on:
   push:
@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   verify:
-    name: Typecheck, V1-V7 Tests, SDK, Gate, Pilot, Archive, Conformance, Federation, Solvency, Shadow, Atomic, Audit Pack, Fuzzer & Polyglot Vectors
+    name: Typecheck, V1-V8 Tests, SDK, Gate, Pilot, Archive, Conformance, Federation, Solvency, Shadow, Atomic, Audit Pack, Fuzzer, Polyglot Vectors, WAL & Repro Release
     runs-on: ubuntu-latest
 
     steps:
@@ -35,7 +35,7 @@ jobs:
       - name: Strict TypeScript typecheck
         run: pnpm run typecheck
 
-      - name: Run V1.0 through V7.0 invariant & property tests
+      - name: Run V1.0 through V8.0 invariant & property tests
         run: pnpm run test
 
       - name: Validate op-envelope/1.0 JSON Schema compliance
@@ -76,6 +76,12 @@ jobs:
 
       - name: Export & verify V7.0 Polyglot Verifier Test Vectors (op-vectors/7.0)
         run: pnpm run vectors:export
+
+      - name: Run V8.0 Crash-Recovery WAL & Epoch Compaction verification
+        run: pnpm run wal:recover
+
+      - name: Verify V8.0 Reproducible Build Manifest (op-release/8.0)
+        run: pnpm run release:verify
 
       - name: Run CLI simulation smoke check
         run: pnpm run sandbox:simulate -- --amount-micro-pi=1000000 --transition=CB_TO_NCB --currency=IDR

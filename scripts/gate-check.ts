@@ -61,6 +61,9 @@ const mathPackageDirs = [
   "packages/property-fuzzer/src",
   "packages/fx-stress/src",
   "packages/polyglot-vectors/src",
+  "packages/wal-recovery/src",
+  "packages/epoch-compactor/src",
+  "packages/repro-attest/src",
 ];
 
 const mathPackageSources = [

@@ -2,8 +2,8 @@
  * @license Apache-2.0
  * Copyright 2026 KOSASIH (kosasihg88@gmail.com) — Kuningan, West Java, Indonesia
  *
- * ORION-PARITY Command Center V7.0 — Sovereign Dual-Clearing Substrate (SDCS-Ω)
- * Connects all V1.0–V7.0 pure-TypeScript packages into one sandbox console.
+ * ORION-PARITY Command Center V8.0 — Sovereign Dual-Clearing Substrate (SDCS-Ω)
+ * Connects all V1.0–V8.0 pure-TypeScript packages into one sandbox console.
  */
 
 import { useEffect, useMemo, useState } from "react";
@@ -40,12 +40,12 @@ import type {
 } from "../packages/jurisdiction-router/src/index.ts";
 import { COPY } from "./i18n.ts";
 import {
-  createDefaultPersistedStateV7,
-  exportV6RollbackSnapshot,
+  createDefaultPersistedStateV8,
+  exportV7RollbackSnapshot,
   hydrateDiodeToken,
-  loadPersistedStateV7,
-  type PersistedOrionStateV7,
-  savePersistedStateV7,
+  loadPersistedStateV8,
+  type PersistedOrionStateV8,
+  savePersistedStateV8,
   serializeDiodeToken,
   type StoredFederationLeg,
   type StoredPilotConfig,
@@ -76,15 +76,18 @@ import { AuditPackagerWorkbench } from "./components/AuditPackagerWorkbench.tsx"
 import { PropertyFuzzerWorkbench } from "./components/PropertyFuzzerWorkbench.tsx";
 import { FxStressWorkbench } from "./components/FxStressWorkbench.tsx";
 import { PolyglotVectorsWorkbench } from "./components/PolyglotVectorsWorkbench.tsx";
+import { WalRecoveryWorkbench } from "./components/WalRecoveryWorkbench.tsx";
+import { EpochCompactorWorkbench } from "./components/EpochCompactorWorkbench.tsx";
+import { ReproManifestWorkbench } from "./components/ReproManifestWorkbench.tsx";
 
 export default function App() {
-  const [state, setState] = useState<PersistedOrionStateV7>(() =>
-    loadPersistedStateV7()
+  const [state, setState] = useState<PersistedOrionStateV8>(() =>
+    loadPersistedStateV8()
   );
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   useEffect(() => {
-    savePersistedStateV7(state);
+    savePersistedStateV8(state);
   }, [state]);
 
   const copy = COPY[state.language];
@@ -226,12 +229,12 @@ export default function App() {
   const handleExportRollbackSnapshot = () => {
     const json =
       state.priorSnapshotJson ??
-      JSON.stringify(exportV6RollbackSnapshot(state), null, 2);
+      JSON.stringify(exportV7RollbackSnapshot(state), null, 2);
     const blob = new Blob([json], { type: "application/json;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `orion-parity-rollback-from-v7.json`;
+    a.download = `orion-parity-rollback-from-v8.json`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -239,7 +242,7 @@ export default function App() {
   // Mutating handlers (ALL guarded internally when auditorMode is true)
   const handleResetSandbox = () => {
     if (state.auditorMode) return;
-    const fresh = createDefaultPersistedStateV7();
+    const fresh = createDefaultPersistedStateV8();
     setState({
       ...fresh,
       language: state.language,
@@ -516,6 +519,8 @@ export default function App() {
         {renderNavGroup(copy.navTitleV6, 18, 21)}
         <div className="border-t border-slate-100" />
         {renderNavGroup(copy.navTitleV7, 21, 24)}
+        <div className="border-t border-slate-100" />
+        {renderNavGroup(copy.navTitleV8, 24, 27)}
       </nav>
 
       <div className="px-4 py-3.5 border-t border-slate-200 space-y-2 text-[11px] text-slate-500">
@@ -1004,6 +1009,25 @@ export default function App() {
                   language={state.language}
                   copyLabel={copy.copyPayload}
                   copiedLabel={copy.copied}
+                  downloadLabel={copy.downloadJson}
+                />
+              )}
+              {state.activeTab === 24 && (
+                <WalRecoveryWorkbench
+                  language={state.language}
+                  auditorMode={state.auditorMode}
+                />
+              )}
+              {state.activeTab === 25 && (
+                <EpochCompactorWorkbench
+                  language={state.language}
+                  auditorMode={state.auditorMode}
+                />
+              )}
+              {state.activeTab === 26 && (
+                <ReproManifestWorkbench
+                  language={state.language}
+                  auditorMode={state.auditorMode}
                   downloadLabel={copy.downloadJson}
                 />
               )}
