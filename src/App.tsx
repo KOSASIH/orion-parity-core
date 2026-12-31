@@ -2,8 +2,8 @@
  * @license Apache-2.0
  * Copyright 2026 KOSASIH (kosasihg88@gmail.com) — Kuningan, West Java, Indonesia
  *
- * ORION-PARITY Command Center V3.0 — Sovereign Dual-Clearing Substrate (SDCS-Ω)
- * Connects all V1.0, V2.0, and V3.0 pure-TypeScript packages into one sandbox console.
+ * ORION-PARITY Command Center V4.0 — Sovereign Dual-Clearing Substrate (SDCS-Ω)
+ * Connects all V1.0, V2.0, V3.0, and V4.0 pure-TypeScript packages into one sandbox console.
  */
 
 import { useEffect, useMemo, useState } from "react";
@@ -33,15 +33,21 @@ import { postJournalEntry } from "../packages/dual-ledger/src/index.ts";
 import { evaluateReserveVault } from "../packages/reserve-vault/src/index.ts";
 import { serializeOmniRail } from "../packages/omni-rail/src/index.ts";
 import { buildOpEnvelopeV1 } from "../packages/pq-attest/src/index.ts";
+import type { VenueConformanceProfile } from "../packages/conformance-suite/src/index.ts";
+import type {
+  JurisdictionCode,
+  JurisdictionRouteFormat,
+} from "../packages/jurisdiction-router/src/index.ts";
 import { COPY } from "./i18n.ts";
 import {
-  createDefaultPersistedStateV3,
-  exportV2RollbackSnapshot,
+  createDefaultPersistedStateV4,
+  exportV3RollbackSnapshot,
   hydrateDiodeToken,
-  loadPersistedStateV3,
-  type PersistedOrionStateV3,
-  savePersistedStateV3,
+  loadPersistedStateV4,
+  type PersistedOrionStateV4,
+  savePersistedStateV4,
   serializeDiodeToken,
+  type StoredFederationLeg,
   type StoredPilotConfig,
   type StoredPilotState,
 } from "./state.ts";
@@ -57,15 +63,18 @@ import { ReadinessGateWorkbench } from "./components/ReadinessGateWorkbench.tsx"
 import { PilotCapWorkbench } from "./components/PilotCapWorkbench.tsx";
 import { ColdCeremonyWorkbench } from "./components/ColdCeremonyWorkbench.tsx";
 import { ProofArchiveWorkbench } from "./components/ProofArchiveWorkbench.tsx";
+import { FederationMeshWorkbench } from "./components/FederationMeshWorkbench.tsx";
+import { ConformanceSuiteWorkbench } from "./components/ConformanceSuiteWorkbench.tsx";
+import { JurisdictionRouterWorkbench } from "./components/JurisdictionRouterWorkbench.tsx";
 
 export default function App() {
-  const [state, setState] = useState<PersistedOrionStateV3>(() =>
-    loadPersistedStateV3()
+  const [state, setState] = useState<PersistedOrionStateV4>(() =>
+    loadPersistedStateV4()
   );
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   useEffect(() => {
-    savePersistedStateV3(state);
+    savePersistedStateV4(state);
   }, [state]);
 
   const copy = COPY[state.language];
@@ -207,12 +216,12 @@ export default function App() {
   const handleExportRollbackSnapshot = () => {
     const json =
       state.priorSnapshotJson ??
-      JSON.stringify(exportV2RollbackSnapshot(state), null, 2);
+      JSON.stringify(exportV3RollbackSnapshot(state), null, 2);
     const blob = new Blob([json], { type: "application/json;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `orion-parity-rollback-from-v3.json`;
+    a.download = `orion-parity-rollback-from-v4.json`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -220,7 +229,7 @@ export default function App() {
   // Mutating handlers (ALL guarded internally when auditorMode is true)
   const handleResetSandbox = () => {
     if (state.auditorMode) return;
-    const fresh = createDefaultPersistedStateV3();
+    const fresh = createDefaultPersistedStateV4();
     setState({
       ...fresh,
       language: state.language,
@@ -381,6 +390,32 @@ export default function App() {
     setState((prev) => ({ ...prev, pilotState }));
   };
 
+  const handleUpdateFederationLegs = (
+    federationLegs: ReadonlyArray<StoredFederationLeg>
+  ) => {
+    if (state.auditorMode) return;
+    setState((prev) => ({ ...prev, federationLegs }));
+  };
+
+  const handleSelectConformanceProfile = (
+    selectedConformanceProfile: VenueConformanceProfile
+  ) => {
+    if (state.auditorMode) return;
+    setState((prev) => ({ ...prev, selectedConformanceProfile }));
+  };
+
+  const handleSelectJurisdiction = (selectedJurisdiction: JurisdictionCode) => {
+    if (state.auditorMode) return;
+    setState((prev) => ({ ...prev, selectedJurisdiction }));
+  };
+
+  const handleSelectJurisdictionRoute = (
+    selectedJurisdictionRoute: JurisdictionRouteFormat
+  ) => {
+    if (state.auditorMode) return;
+    setState((prev) => ({ ...prev, selectedJurisdictionRoute }));
+  };
+
   const activeTitle = copy.layerTitles[state.activeTab] ?? copy.layerTitles[0];
   const activeDesc = copy.layerDescs[state.activeTab] ?? copy.layerDescs[0];
 
@@ -428,6 +463,8 @@ export default function App() {
         {renderNavGroup(copy.navTitleV2, 6, 9)}
         <div className="border-t border-slate-100" />
         {renderNavGroup(copy.navTitleV3, 9, 12)}
+        <div className="border-t border-slate-100" />
+        {renderNavGroup(copy.navTitleV4, 12, 15)}
       </nav>
 
       <div className="px-4 py-3.5 border-t border-slate-200 space-y-2 text-[11px] text-slate-500">
@@ -789,6 +826,46 @@ export default function App() {
                   ledger={state.ledger}
                   activeEnvelope={opEnvelope}
                   chaosSeedString={state.chaosSeed}
+                />
+              )}
+              {state.activeTab === 12 && (
+                <FederationMeshWorkbench
+                  language={state.language}
+                  auditorMode={state.auditorMode}
+                  epoch={state.epoch}
+                  legs={state.federationLegs}
+                  onUpdateLegs={handleUpdateFederationLegs}
+                />
+              )}
+              {state.activeTab === 13 && (
+                <ConformanceSuiteWorkbench
+                  language={state.language}
+                  auditorMode={state.auditorMode}
+                  selectedProfile={state.selectedConformanceProfile}
+                  onSelectProfile={handleSelectConformanceProfile}
+                  downloadLabel={copy.downloadJson}
+                />
+              )}
+              {state.activeTab === 14 && (
+                <JurisdictionRouterWorkbench
+                  language={state.language}
+                  currency={state.currency}
+                  auditorMode={state.auditorMode}
+                  epoch={state.epoch}
+                  amountMicroPi={activeAmountMicroPi}
+                  pegUsdMicro={pegUsdMicro}
+                  fxUsdIdr={fxUsdIdr}
+                  provenanceClass={diodeToken.provenanceClass}
+                  diodeState={diodeToken.diodeState}
+                  reserveCoverageBps={reserveEvaluation.reserveCoverageBps}
+                  circuitBreakerState={reserveEvaluation.circuitBreakerState}
+                  zkLineageRoot={lineageTree.root}
+                  selectedJurisdiction={state.selectedJurisdiction}
+                  selectedRoute={state.selectedJurisdictionRoute}
+                  onSelectJurisdiction={handleSelectJurisdiction}
+                  onSelectRoute={handleSelectJurisdictionRoute}
+                  copyLabel={copy.copyPayload}
+                  copiedLabel={copy.copied}
                 />
               )}
             </div>

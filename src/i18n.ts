@@ -2,7 +2,7 @@
  * @license Apache-2.0
  * Copyright 2026 KOSASIH (kosasihg88@gmail.com) — Kuningan, West Java, Indonesia
  *
- * Bilingual dictionary (EN / ID) for ORION-PARITY Command Center V3.0.
+ * Bilingual dictionary (EN / ID) for ORION-PARITY Command Center V4.0.
  */
 
 import type { LanguageCode } from "../packages/shared/src/index.ts";
@@ -30,10 +30,14 @@ export interface UiCopy {
     string,
     string,
     string,
+    string,
+    string,
+    string,
   ];
   readonly navTitleV1: string;
   readonly navTitleV2: string;
   readonly navTitleV3: string;
+  readonly navTitleV4: string;
   readonly footerNote: string;
   readonly summaryAmountLabel: string;
   readonly summaryPegLabel: string;
@@ -43,6 +47,9 @@ export interface UiCopy {
   readonly copied: string;
   readonly downloadJson: string;
   readonly layerTitles: readonly [
+    string,
+    string,
+    string,
     string,
     string,
     string,
@@ -69,6 +76,9 @@ export interface UiCopy {
     string,
     string,
     string,
+    string,
+    string,
+    string,
   ];
 }
 
@@ -79,12 +89,12 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "Illustrative simulation only. Code does not force external exchanges or central banks to honor PEG_USD_MICRO. Fiat payout envelopes are blocked whenever reserve coverage is below 10,000 bps (100.00%).",
     auditorBanner:
       "AUDITOR read-only mode is active. All state-mutating controls are disabled in both UI and event handlers.",
-    brandSubtitle: "SDCS-Ω Substrate · V3.0",
+    brandSubtitle: "SDCS-Ω Substrate · V4.0",
     roleOperator: "Operator",
     roleAuditor: "Auditor",
     resetSandbox: "Reset",
     rollbackSnapshot: "Export Rollback JSON",
-    migratedNotice: "Migrated losslessly to v3",
+    migratedNotice: "Migrated losslessly to v4",
     navSections: [
       "01. ZK-MLN Lineage",
       "02. Parity Diode",
@@ -98,10 +108,14 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "10. Pilot Cap Desk",
       "11. Air-Gapped Ceremony",
       "12. Proof Archive",
+      "13. Federation Mesh",
+      "14. Conformance Suite",
+      "15. Jurisdiction Router",
     ],
     navTitleV1: "Core Layers (V1.0)",
     navTitleV2: "Verification Suite (V2.0)",
     navTitleV3: "Pilot & Archive (V3.0)",
+    navTitleV4: "Federation & Routing (V4.0)",
     footerNote: "KOSASIH · Kuningan, West Java · Apache-2.0",
     summaryAmountLabel: "Active Clearing Amount",
     summaryPegLabel: "Simulated Reference Peg",
@@ -123,6 +137,9 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "Merchant Pilot Cap Desk",
       "Air-Gapped Quorum Ceremony Studio",
       "Hash-Chained Proof Archive (op-proof-bundle/3.0)",
+      "Federation Netting Mesh",
+      "Universal Conformance Suite (op-conformance/4.0)",
+      "Multi-Jurisdiction Settlement Router",
     ],
     layerDescs: [
       "Constructs domain-separated SHA-256 Merkle trees separating CB and NCB origin classes while blinding raw user identifiers.",
@@ -137,6 +154,9 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "Configure merchant per-transaction and daily BigInt caps, simulate internal CB barter vs. reserve-gated IDR/USD payouts, and inspect enforcement codes.",
       "Step through the 4-stage offline 3-of-5 ceremony, copy or import air-gapped JSON attestations, and verify duplicate-signer or AI-signing rejection.",
       "Inspect append-only SHA-256 hash-linked epochs combining op-envelope/1.0, chaos digests, readiness snapshots, and ceremony seals with one-click tamper testing.",
+      "Multilateral BigInt netting across simulated merchant, custodian, and external exchange venues with 0n conservation, irreversible taint relay, and fork detection.",
+      "Run the 7-vector signed-free op-conformance/4.0 integration matrix across venue profiles and toggle adversarial guard mutations to verify instant NON_CONFORMANT failure.",
+      "Dispatch verified clearing batches to separated ISO 20022 (pacs.008, camt.053, camt.054), provenance webhook, BI-FAST, and QRIS envelopes with ERR_JURISDICTION_RAIL_MIX enforcement.",
     ],
   },
   ID: {
@@ -145,12 +165,12 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "Hanya simulasi ilustratif. Kode ini tidak memaksa bursa eksternal atau bank sentral mengakui PEG_USD_MICRO. Amplop pembayaran fiat diblokir jika cakupan cadangan di bawah 10.000 bps (100,00%).",
     auditorBanner:
       "Mode baca-saja AUDITOR aktif. Seluruh kontrol pengubah status dinonaktifkan pada antarmuka maupun event handler.",
-    brandSubtitle: "Substrat SDCS-Ω · V3.0",
+    brandSubtitle: "Substrat SDCS-Ω · V4.0",
     roleOperator: "Operator",
     roleAuditor: "Auditor",
     resetSandbox: "Atur Ulang",
     rollbackSnapshot: "Ekspor JSON Rollback",
-    migratedNotice: "Dimigrasikan ke v3",
+    migratedNotice: "Dimigrasikan ke v4",
     navSections: [
       "01. Silsilah ZK-MLN",
       "02. Dioda Paritas",
@@ -164,10 +184,14 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "10. Batas Pilot Merchant",
       "11. Seremoni Air-Gapped",
       "12. Arsip Bukti",
+      "13. Mesh Federasi",
+      "14. Uji Konformansi",
+      "15. Router Yurisdiksi",
     ],
     navTitleV1: "Lapisan Inti (V1.0)",
     navTitleV2: "Rangkaian Verifikasi (V2.0)",
     navTitleV3: "Pilot & Arsip (V3.0)",
+    navTitleV4: "Federasi & Routing (V4.0)",
     footerNote: "KOSASIH · Kuningan, Jawa Barat · Apache-2.0",
     summaryAmountLabel: "Nominal Kliring Aktif",
     summaryPegLabel: "Patokan Referensi Simulasi",
@@ -189,6 +213,9 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "Meja Batas Pilot Merchant",
       "Studio Seremoni Kuorum Air-Gapped",
       "Arsip Bukti Berantai Hash (op-proof-bundle/3.0)",
+      "Mesh Netting Federasi",
+      "Uji Konformansi Universal (op-conformance/4.0)",
+      "Router Penyelesaian Multi-Yurisdiksi",
     ],
     layerDescs: [
       "Membangun pohon Merkle SHA-256 terpisah-domain yang membedakan asal CB dan NCB tanpa mengekspos identitas asli pengguna.",
@@ -203,6 +230,9 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "Atur batas per-transaksi dan harian merchant dalam BigInt, simulasikan barter internal CB vs. pencairan IDR/USD berpagar cadangan, dan periksa kode penolakan.",
       "Jalani 4 tahap seremoni offline 3-dari-5, salin atau impor JSON atestasi air-gapped, dan verifikasi penolakan penandatangan ganda atau AI signing.",
       "Periksa epoch terhubung hash SHA-256 append-only yang menggabungkan op-envelope/1.0, digest chaos, snapshot readiness, dan segel seremoni dengan uji manipulasi.",
+      "Netting multilateral BigInt antar venue merchant, kustodian, dan bursa eksternal dengan konservasi 0n, propagasi taint permanen, dan deteksi fork.",
+      "Jalankan matriks uji konformansi 7 vektor op-conformance/4.0 bebas tanda tangan dan aktifkan mutasi penjaga untuk membuktikan kegagalan NON_CONFORMANT seketika.",
+      "Kirim batch kliring terverifikasi ke amplop terpisah ISO 20022 (pacs.008, camt.053, camt.054), webhook provenans, BI-FAST, dan QRIS dengan penegakan ERR_JURISDICTION_RAIL_MIX.",
     ],
   },
 };

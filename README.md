@@ -30,7 +30,10 @@ Sovereign Dual-Clearing Substrate (**SDCS-Ω / ORION-PARITY**) — deterministic
 | `packages/pilot-cap` | V3.0 Pilot | Capped merchant pilot settlement controller (`perTxCapMicroPi`, `dailyCapMicroPi`, cooldown, rail separation, reserve gate) |
 | `packages/cold-ceremony` | V3.0 Ceremony | Four-step offline/air-gapped `3-of-5` ceremony state machine rejecting duplicates, expired epochs, shortfalls, and AI signing |
 | `packages/proof-archive` | V3.0 Archive | Append-only SHA-256 hash-chained `op-proof-bundle/3.0` builder & offline verifier validated against `schemas/op-proof-bundle-3.0.schema.json` |
-| `web/` & `src/` | UI (V3.0) | React + TypeScript + Tailwind CSS dashboard with 12 tabs, `EN/ID`, `USD/IDR`, `AUDITOR` lock, and lossless `v1`/`v2` → `v3` persistence |
+| `packages/federation-mesh` | V4.0 Mesh | Multi-venue bilateral & multilateral `BigInt` netting engine enforcing isolated `CB`/`NCB` books, `0n` conservation, taint relay, and fork detection |
+| `packages/conformance-suite` | V4.0 Suite | Signed-free 7-vector `op-conformance/4.0` compliance runner validated against `schemas/op-conformance-4.0.schema.json` |
+| `packages/jurisdiction-router` | V4.0 Router | Policy-driven router for `pacs.008`, `camt.053`, `camt.054`, provenance webhook, `BI-FAST`, and `QRIS` with `ERR_JURISDICTION_RAIL_MIX` guard |
+| `web/` & `src/` | UI (V4.0) | React + TypeScript + Tailwind CSS dashboard with 15 tabs, `EN/ID`, `USD/IDR`, `AUDITOR` lock, and lossless `v1`/`v2`/`v3` → `v4` persistence |
 
 ## Commands
 
@@ -43,6 +46,8 @@ pnpm run sdk:verify
 pnpm run gate:check
 pnpm run pilot:dry-run
 pnpm run archive:verify
+pnpm run conformance:run
+pnpm run federation:simulate
 pnpm run sandbox:simulate -- --amount-micro-pi=1000000 --transition=CB_TO_NCB --currency=IDR
 pnpm run web:build
 ```

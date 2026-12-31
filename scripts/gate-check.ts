@@ -49,6 +49,9 @@ const mathPackageDirs = [
   "packages/pilot-cap/src",
   "packages/cold-ceremony/src",
   "packages/proof-archive/src",
+  "packages/federation-mesh/src",
+  "packages/conformance-suite/src",
+  "packages/jurisdiction-router/src",
 ];
 
 const mathPackageSources = [

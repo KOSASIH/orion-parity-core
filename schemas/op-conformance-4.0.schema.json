@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/KOSASIH/orion-parity-core/schemas/op-conformance-4.0.schema.json",
+  "title": "ORION-PARITY Universal Conformance Report (op-conformance/4.0)",
+  "description": "JSON Schema Draft 2020-12 validating op-conformance/4.0 integration test certification reports.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "mode",
+    "aiDirectSigning",
+    "venueProfile",
+    "totalVectors",
+    "passedVectors",
+    "failedVectors",
+    "overallStatus",
+    "vectors",
+    "contentDigestSha256"
+  ],
+  "properties": {
+    "schema": { "const": "op-conformance/4.0" },
+    "mode": { "const": "SIMULATION / SANDBOX" },
+    "aiDirectSigning": { "const": false },
+    "venueProfile": {
+      "type": "string",
+      "enum": [
+        "EXCHANGE_DEPOSIT_GATEWAY",
+        "CUSTODIAN_VAULT_ADAPTER",
+        "WALLET_PROVIDER_SDK",
+        "DOMESTIC_RAIL_SIMULATOR"
+      ]
+    },
+    "totalVectors": { "type": "integer", "minimum": 7 },
+    "passedVectors": { "type": "integer", "minimum": 0 },
+    "failedVectors": { "type": "integer", "minimum": 0 },
+    "overallStatus": { "type": "string", "enum": ["CONFORMANT", "NON_CONFORMANT"] },
+    "vectors": {
+      "type": "array",
+      "minItems": 7,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "vectorId",
+          "category",
+          "title",
+          "passed",
+          "errorCode",
+          "expected",
+          "observed"
+        ],
+        "properties": {
+          "vectorId": { "type": "string", "minLength": 4 },
+          "category": { "type": "string", "minLength": 4 },
+          "title": { "type": "string", "minLength": 4 },
+          "passed": { "type": "boolean" },
+          "errorCode": { "type": "string", "minLength": 1 },
+          "expected": { "type": "string", "minLength": 1 },
+          "observed": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "contentDigestSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+  }
+}
