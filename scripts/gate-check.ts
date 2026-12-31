@@ -46,6 +46,9 @@ const mathPackageDirs = [
   "packages/reserve-vault/src",
   "packages/verifier-sdk/src",
   "packages/chaos-lab/src",
+  "packages/pilot-cap/src",
+  "packages/cold-ceremony/src",
+  "packages/proof-archive/src",
 ];
 
 const mathPackageSources = [

@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/KOSASIH/orion-parity-core/schemas/op-proof-bundle-3.0.schema.json",
+  "title": "ORION-PARITY Verifiable Proof Archive Bundle (op-proof-bundle/3.0)",
+  "description": "JSON Schema Draft 2020-12 validating the append-only SHA-256 hash-chained proof archive combining op-envelope/1.0 receipts, chaos fault digests, op-readiness/2.0 gate snapshots, and air-gapped ceremony seals.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "mode",
+    "aiDirectSigning",
+    "entryCount",
+    "genesisPrevHashSha256",
+    "headHashSha256",
+    "entries",
+    "bundleDigestSha256"
+  ],
+  "properties": {
+    "schema": {
+      "const": "op-proof-bundle/3.0"
+    },
+    "mode": {
+      "const": "SIMULATION / SANDBOX"
+    },
+    "aiDirectSigning": {
+      "const": false
+    },
+    "entryCount": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "genesisPrevHashSha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "headHashSha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "bundleDigestSha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "seq",
+          "epoch",
+          "recordedAtIso",
+          "prevHashSha256",
+          "envelope",
+          "chaosReportDigestSha256",
+          "readinessDigestSha256",
+          "readinessOverallStatus",
+          "ceremonySeal",
+          "entryHashSha256"
+        ],
+        "properties": {
+          "seq": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "epoch": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "recordedAtIso": {
+            "type": "string",
+            "minLength": 10
+          },
+          "prevHashSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "envelope": {
+            "type": "object"
+          },
+          "chaosReportDigestSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "readinessDigestSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "readinessOverallStatus": {
+            "type": "string",
+            "enum": ["PASS", "FAIL"]
+          },
+          "ceremonySeal": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "batchId",
+              "epoch",
+              "digestSha256",
+              "threshold",
+              "totalSigners",
+              "approvedSignerIds",
+              "sealDigestSha256",
+              "sealedAtIso",
+              "aiDirectSigning"
+            ],
+            "properties": {
+              "batchId": { "type": "string", "minLength": 2 },
+              "epoch": { "type": "integer", "minimum": 1 },
+              "digestSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+              "threshold": { "const": 3 },
+              "totalSigners": { "const": 5 },
+              "approvedSignerIds": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 5,
+                "items": { "type": "string", "minLength": 2 }
+              },
+              "sealDigestSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+              "sealedAtIso": { "type": "string", "minLength": 10 },
+              "aiDirectSigning": { "const": false }
+            }
+          },
+          "entryHashSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    }
+  }
+}

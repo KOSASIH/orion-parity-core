@@ -2,8 +2,8 @@
  * @license Apache-2.0
  * Copyright 2026 KOSASIH (kosasihg88@gmail.com) — Kuningan, West Java, Indonesia
  *
- * ORION-PARITY Command Center V2.0 — Sovereign Dual-Clearing Substrate (SDCS-Ω)
- * Interactive Sandbox Dashboard connected directly to all V1.0 & V2.0 packages.
+ * ORION-PARITY Command Center V3.0 — Sovereign Dual-Clearing Substrate (SDCS-Ω)
+ * Connects all V1.0, V2.0, and V3.0 pure-TypeScript packages into one sandbox console.
  */
 
 import { useEffect, useMemo, useState } from "react";
@@ -35,13 +35,15 @@ import { serializeOmniRail } from "../packages/omni-rail/src/index.ts";
 import { buildOpEnvelopeV1 } from "../packages/pq-attest/src/index.ts";
 import { COPY } from "./i18n.ts";
 import {
-  createDefaultPersistedStateV2,
-  exportV1RollbackSnapshot,
+  createDefaultPersistedStateV3,
+  exportV2RollbackSnapshot,
   hydrateDiodeToken,
-  loadPersistedStateV2,
-  type PersistedOrionStateV2,
-  savePersistedStateV2,
+  loadPersistedStateV3,
+  type PersistedOrionStateV3,
+  savePersistedStateV3,
   serializeDiodeToken,
+  type StoredPilotConfig,
+  type StoredPilotState,
 } from "./state.ts";
 import { ZkLineageWorkbench } from "./components/ZkLineageWorkbench.tsx";
 import { ParityDiodeWorkbench } from "./components/ParityDiodeWorkbench.tsx";
@@ -52,15 +54,18 @@ import { QuorumSealerWorkbench } from "./components/QuorumSealerWorkbench.tsx";
 import { VerifierSdkWorkbench } from "./components/VerifierSdkWorkbench.tsx";
 import { ChaosLabWorkbench } from "./components/ChaosLabWorkbench.tsx";
 import { ReadinessGateWorkbench } from "./components/ReadinessGateWorkbench.tsx";
+import { PilotCapWorkbench } from "./components/PilotCapWorkbench.tsx";
+import { ColdCeremonyWorkbench } from "./components/ColdCeremonyWorkbench.tsx";
+import { ProofArchiveWorkbench } from "./components/ProofArchiveWorkbench.tsx";
 
 export default function App() {
-  const [state, setState] = useState<PersistedOrionStateV2>(() =>
-    loadPersistedStateV2()
+  const [state, setState] = useState<PersistedOrionStateV3>(() =>
+    loadPersistedStateV3()
   );
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   useEffect(() => {
-    savePersistedStateV2(state);
+    savePersistedStateV3(state);
   }, [state]);
 
   const copy = COPY[state.language];
@@ -73,27 +78,26 @@ export default function App() {
     state.circulatingCbLiabilitiesUsdMicro
   );
 
-  // Layer 1: ZK-MLN Merkle tree
-  const lineageTree = useMemo(() => {
-    return buildLineageMerkleTree(
-      state.lineageEvents.map((ev) => ({
-        eventId: ev.eventId,
-        rawSubjectId: ev.opaqueAlias,
-        originClass: ev.originClass,
-        amountMicroPi: BigInt(ev.amountMicroPi),
-        epoch: ev.epoch,
-        channelTag: ev.channelTag,
-      }))
-    );
-  }, [state.lineageEvents]);
+  const lineageTree = useMemo(
+    () =>
+      buildLineageMerkleTree(
+        state.lineageEvents.map((ev) => ({
+          eventId: ev.eventId,
+          rawSubjectId: ev.opaqueAlias,
+          originClass: ev.originClass,
+          amountMicroPi: BigInt(ev.amountMicroPi),
+          epoch: ev.epoch,
+          channelTag: ev.channelTag,
+        }))
+      ),
+    [state.lineageEvents]
+  );
 
-  // Layer 2: Parity Diode token
   const diodeToken = useMemo(
     () => hydrateDiodeToken(state.diodeToken),
     [state.diodeToken]
   );
 
-  // Layer 4: Reserve Vault evaluation
   const reserveEvaluation = useMemo(
     () =>
       evaluateReserveVault({
@@ -103,7 +107,6 @@ export default function App() {
     [verifiedReservesUsdMicro, circulatingCbLiabilitiesUsdMicro]
   );
 
-  // Layer 5: Omni-Rail payload (preview mode; blocked status surfaced in UI)
   const railPayload = useMemo(
     () =>
       serializeOmniRail(
@@ -139,7 +142,6 @@ export default function App() {
     ]
   );
 
-  // Layer 6: Hybrid attestation envelope (aiDirectSigning locked to false)
   const opEnvelope = useMemo(
     () =>
       buildOpEnvelopeV1({
@@ -173,7 +175,6 @@ export default function App() {
     ]
   );
 
-  // Display conversions (100% pure BigInt math)
   const activeUsdMicro = computeUsdMicroFromMicroPi(
     activeAmountMicroPi,
     pegUsdMicro
@@ -188,43 +189,38 @@ export default function App() {
       ? formatMicroIdr(computeIdrMicroFromUsdMicro(pegUsdMicro, fxUsdIdr))
       : formatMicroUsd(pegUsdMicro, 2);
 
-  // --- Read-only preference & export handlers ---
+  // Read-only preference & export handlers
   const setLanguage = (language: LanguageCode) => {
     setState((prev) => ({ ...prev, language }));
   };
-
   const setCurrency = (currency: CurrencyDisplay) => {
     setState((prev) => ({ ...prev, currency }));
   };
-
   const setAuditorMode = (auditorMode: boolean) => {
     setState((prev) => ({ ...prev, auditorMode }));
   };
-
   const setActiveTab = (activeTab: number) => {
     setState((prev) => ({ ...prev, activeTab }));
     setMobileNavOpen(false);
   };
 
-  const handleExportV1Rollback = () => {
-    const v1Snapshot =
-      state.lastV1SnapshotJson ??
-      JSON.stringify(exportV1RollbackSnapshot(state), null, 2);
-    const blob = new Blob([v1Snapshot], {
-      type: "application/json;charset=utf-8",
-    });
+  const handleExportRollbackSnapshot = () => {
+    const json =
+      state.priorSnapshotJson ??
+      JSON.stringify(exportV2RollbackSnapshot(state), null, 2);
+    const blob = new Blob([json], { type: "application/json;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "orion-parity-state-v1-rollback.json";
+    a.download = `orion-parity-rollback-from-v3.json`;
     a.click();
     URL.revokeObjectURL(url);
   };
 
-  // --- State-mutating handlers (ALL guarded internally when auditorMode is true) ---
+  // Mutating handlers (ALL guarded internally when auditorMode is true)
   const handleResetSandbox = () => {
     if (state.auditorMode) return;
-    const fresh = createDefaultPersistedStateV2();
+    const fresh = createDefaultPersistedStateV3();
     setState({
       ...fresh,
       language: state.language,
@@ -375,21 +371,48 @@ export default function App() {
     setState((prev) => ({ ...prev, chaosSeed }));
   };
 
-  const activeLayerMeta = [
-    { title: copy.layer1Title, desc: copy.layer1Desc },
-    { title: copy.layer2Title, desc: copy.layer2Desc },
-    { title: copy.layer3Title, desc: copy.layer3Desc },
-    { title: copy.layer4Title, desc: copy.layer4Desc },
-    { title: copy.layer5Title, desc: copy.layer5Desc },
-    { title: copy.layer6Title, desc: copy.layer6Desc },
-    { title: copy.layer7Title, desc: copy.layer7Desc },
-    { title: copy.layer8Title, desc: copy.layer8Desc },
-    { title: copy.layer9Title, desc: copy.layer9Desc },
-  ][state.activeTab] ?? { title: copy.layer1Title, desc: copy.layer1Desc };
+  const handleUpdatePilotConfig = (pilotConfig: StoredPilotConfig) => {
+    if (state.auditorMode) return;
+    setState((prev) => ({ ...prev, pilotConfig }));
+  };
+
+  const handleUpdatePilotState = (pilotState: StoredPilotState) => {
+    if (state.auditorMode) return;
+    setState((prev) => ({ ...prev, pilotState }));
+  };
+
+  const activeTitle = copy.layerTitles[state.activeTab] ?? copy.layerTitles[0];
+  const activeDesc = copy.layerDescs[state.activeTab] ?? copy.layerDescs[0];
+
+  const renderNavGroup = (title: string, start: number, end: number) => (
+    <div className="space-y-0.5 pt-2 first:pt-0">
+      <div className="px-2.5 pb-1 text-[11px] font-medium text-slate-400">
+        {title}
+      </div>
+      {copy.navSections.slice(start, end).map((label, offset) => {
+        const idx = start + offset;
+        const active = state.activeTab === idx;
+        return (
+          <button
+            key={label}
+            type="button"
+            onClick={() => setActiveTab(idx)}
+            className={`w-full text-left px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap truncate ${
+              active
+                ? "bg-blue-50 text-blue-900 font-semibold"
+                : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+            }`}
+          >
+            {label}
+          </button>
+        );
+      })}
+    </div>
+  );
 
   const sidebarContent = (
     <div className="flex flex-col h-full bg-white border-r border-slate-200">
-      <div className="px-5 py-5 border-b border-slate-200">
+      <div className="px-5 py-4 border-b border-slate-200">
         <div className="text-base font-bold tracking-tight text-slate-900 whitespace-nowrap">
           ORION-PARITY
         </div>
@@ -397,70 +420,29 @@ export default function App() {
       </div>
 
       <nav
-        className="flex-1 px-3 py-4 space-y-5 overflow-y-auto"
+        className="flex-1 px-3 py-3 space-y-3 overflow-y-auto"
         aria-label="Architecture layers"
       >
-        <div className="space-y-1">
-          <div className="px-2.5 pb-1 text-[11px] font-medium text-slate-400">
-            {copy.navTitleV1}
-          </div>
-          {copy.navSections.slice(0, 6).map((label, idx) => {
-            const active = state.activeTab === idx;
-            return (
-              <button
-                key={label}
-                type="button"
-                onClick={() => setActiveTab(idx)}
-                className={`w-full text-left px-3 py-2 text-xs font-medium transition-colors whitespace-nowrap truncate ${
-                  active
-                    ? "bg-blue-50 text-blue-900 font-semibold"
-                    : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
-                }`}
-              >
-                {label}
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="space-y-1 pt-2 border-t border-slate-100">
-          <div className="px-2.5 pb-1 text-[11px] font-medium text-slate-400">
-            {copy.navTitleV2}
-          </div>
-          {copy.navSections.slice(6).map((label, offset) => {
-            const idx = offset + 6;
-            const active = state.activeTab === idx;
-            return (
-              <button
-                key={label}
-                type="button"
-                onClick={() => setActiveTab(idx)}
-                className={`w-full text-left px-3 py-2 text-xs font-medium transition-colors whitespace-nowrap truncate ${
-                  active
-                    ? "bg-blue-50 text-blue-900 font-semibold"
-                    : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
-                }`}
-              >
-                {label}
-              </button>
-            );
-          })}
-        </div>
+        {renderNavGroup(copy.navTitleV1, 0, 6)}
+        <div className="border-t border-slate-100" />
+        {renderNavGroup(copy.navTitleV2, 6, 9)}
+        <div className="border-t border-slate-100" />
+        {renderNavGroup(copy.navTitleV3, 9, 12)}
       </nav>
 
-      <div className="px-4 py-4 border-t border-slate-200 space-y-2.5 text-[11px] text-slate-500">
-        {state.migratedFromV1 && (
+      <div className="px-4 py-3.5 border-t border-slate-200 space-y-2 text-[11px] text-slate-500">
+        {state.migratedFromVersion !== null && (
           <div className="text-emerald-700 font-medium">
-            {copy.migratedBadge}
+            {copy.migratedNotice} (from v{state.migratedFromVersion})
           </div>
         )}
         <button
           type="button"
-          onClick={handleExportV1Rollback}
+          onClick={handleExportRollbackSnapshot}
           className="w-full py-1.5 px-2.5 border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 text-[11px] font-medium flex items-center justify-center gap-1.5 whitespace-nowrap"
         >
           <Download className="w-3 h-3" />
-          {copy.rollbackV1}
+          {copy.rollbackSnapshot}
         </button>
         <div className="font-mono text-slate-700 pt-0.5">{EXECUTION_MODE}</div>
         <div>{copy.footerNote}</div>
@@ -470,7 +452,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
-      {/* Persistent Non-Dismissible Execution Mode & Safety Banner */}
+      {/* Persistent Non-Dismissible Execution Mode Banner */}
       <div
         role="region"
         aria-label="Sandbox execution mode notice"
@@ -496,12 +478,10 @@ export default function App() {
       )}
 
       <div className="flex flex-1 min-h-0">
-        {/* Desktop Sidebar */}
         <aside className="hidden lg:block w-64 shrink-0 sticky top-0 h-[calc(100vh-37px)]">
           {sidebarContent}
         </aside>
 
-        {/* Mobile Drawer */}
         {mobileNavOpen && (
           <div className="fixed inset-0 z-50 lg:hidden flex">
             <div
@@ -522,7 +502,6 @@ export default function App() {
           </div>
         )}
 
-        {/* Main Content Viewport */}
         <div className="flex-1 flex flex-col min-w-0">
           <header className="bg-white border-b border-slate-200 px-4 lg:px-8 py-3.5">
             <div className="max-w-[1160px] mx-auto flex flex-wrap items-center justify-between gap-4">
@@ -545,7 +524,6 @@ export default function App() {
               </div>
 
               <div className="flex items-center gap-2.5 flex-wrap">
-                {/* Currency Switcher */}
                 <div
                   role="group"
                   aria-label="Currency display toggle"
@@ -567,7 +545,6 @@ export default function App() {
                   ))}
                 </div>
 
-                {/* Language Switcher */}
                 <div
                   role="group"
                   aria-label="Language toggle"
@@ -589,7 +566,6 @@ export default function App() {
                   ))}
                 </div>
 
-                {/* Role Switcher (OPERATOR / AUDITOR) */}
                 <div
                   role="group"
                   aria-label="Role access toggle"
@@ -634,7 +610,6 @@ export default function App() {
 
           <main className="flex-1 px-4 lg:px-8 py-6">
             <div className="max-w-[1160px] mx-auto space-y-6">
-              {/* Compact 4-Column Summary Strip (pure BigInt formatted) */}
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 border border-slate-200 bg-white divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
                 <div className="p-4">
                   <div className="text-[11px] text-slate-500">
@@ -691,17 +666,13 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Active Workbench Heading */}
               <div className="space-y-1">
                 <h1 className="text-xl font-semibold tracking-tight text-slate-900">
-                  {activeLayerMeta.title}
+                  {activeTitle}
                 </h1>
-                <p className="text-sm text-slate-600 max-w-3xl">
-                  {activeLayerMeta.desc}
-                </p>
+                <p className="text-sm text-slate-600 max-w-3xl">{activeDesc}</p>
               </div>
 
-              {/* Active Layer Workbench */}
               {state.activeTab === 0 && (
                 <ZkLineageWorkbench
                   language={state.language}
@@ -712,7 +683,6 @@ export default function App() {
                   onAddEvent={handleAddLineageEvent}
                 />
               )}
-
               {state.activeTab === 1 && (
                 <ParityDiodeWorkbench
                   language={state.language}
@@ -722,7 +692,6 @@ export default function App() {
                   onResetToken={handleResetDiodeToken}
                 />
               )}
-
               {state.activeTab === 2 && (
                 <DualLedgerWorkbench
                   language={state.language}
@@ -734,7 +703,6 @@ export default function App() {
                   onPostEntry={handlePostLedgerEntry}
                 />
               )}
-
               {state.activeTab === 3 && (
                 <ReserveVaultWorkbench
                   language={state.language}
@@ -745,7 +713,6 @@ export default function App() {
                   onUpdateReserves={handleUpdateReserves}
                 />
               )}
-
               {state.activeTab === 4 && (
                 <OmniRailWorkbench
                   language={state.language}
@@ -760,7 +727,6 @@ export default function App() {
                   copiedLabel={copy.copied}
                 />
               )}
-
               {state.activeTab === 5 && (
                 <QuorumSealerWorkbench
                   language={state.language}
@@ -771,7 +737,6 @@ export default function App() {
                   downloadLabel={copy.downloadJson}
                 />
               )}
-
               {state.activeTab === 6 && (
                 <VerifierSdkWorkbench
                   language={state.language}
@@ -780,7 +745,6 @@ export default function App() {
                   activeZkRoot={lineageTree.root}
                 />
               )}
-
               {state.activeTab === 7 && (
                 <ChaosLabWorkbench
                   language={state.language}
@@ -789,12 +753,42 @@ export default function App() {
                   onUpdateSeed={handleUpdateChaosSeed}
                 />
               )}
-
               {state.activeTab === 8 && (
                 <ReadinessGateWorkbench
                   language={state.language}
                   ledger={state.ledger}
                   activeEnvelope={opEnvelope}
+                />
+              )}
+              {state.activeTab === 9 && (
+                <PilotCapWorkbench
+                  language={state.language}
+                  currency={state.currency}
+                  auditorMode={state.auditorMode}
+                  epoch={state.epoch}
+                  verifiedReservesUsdMicro={verifiedReservesUsdMicro}
+                  circulatingCbLiabilitiesUsdMicro={circulatingCbLiabilitiesUsdMicro}
+                  fxUsdIdr={fxUsdIdr}
+                  pilotConfig={state.pilotConfig}
+                  pilotState={state.pilotState}
+                  onUpdateConfig={handleUpdatePilotConfig}
+                  onUpdateState={handleUpdatePilotState}
+                />
+              )}
+              {state.activeTab === 10 && (
+                <ColdCeremonyWorkbench
+                  language={state.language}
+                  auditorMode={state.auditorMode}
+                  epoch={state.epoch}
+                  canonicalBatchPayload={opEnvelope.canonicalDigestSha256}
+                />
+              )}
+              {state.activeTab === 11 && (
+                <ProofArchiveWorkbench
+                  language={state.language}
+                  ledger={state.ledger}
+                  activeEnvelope={opEnvelope}
+                  chaosSeedString={state.chaosSeed}
                 />
               )}
             </div>

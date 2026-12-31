@@ -2,9 +2,9 @@
  * @license Apache-2.0
  * Copyright 2026 KOSASIH (kosasihg88@gmail.com) — Kuningan, West Java, Indonesia
  *
- * Versioned localStorage persistence for V2.0 (orion-parity-state-v2) with lossless
- * automatic migration from V1.0 (orion-parity-state-v1) and one-click V1 rollback snapshot export.
- * All BigInt monetary, FX, and reserve fields are strictly serialized as base-10 decimal strings.
+ * Versioned localStorage persistence for V3.0 (orion-parity-state-v3) with lossless
+ * automatic migration from V2.0 (orion-parity-state-v2) and direct V1.0 fallback
+ * (orion-parity-state-v1), plus rollback JSON export for prior snapshots.
  */
 
 import {
@@ -25,9 +25,14 @@ import {
   type DiodeAssetToken,
   type DiodeTransitionRecord,
 } from "../packages/parity-diode/src/index.ts";
+import {
+  createDefaultMerchantCapConfig,
+  type PilotReconciliationReceipt,
+} from "../packages/pilot-cap/src/index.ts";
 
 export const STORAGE_KEY_V1 = STORAGE_KEY; // "orion-parity-state-v1"
 export const STORAGE_KEY_V2 = "orion-parity-state-v2" as const;
+export const STORAGE_KEY_V3 = "orion-parity-state-v3" as const;
 
 export interface StoredLineageEvent {
   readonly eventId: string;
@@ -73,8 +78,58 @@ export interface PersistedOrionStateV2
   readonly lastV1SnapshotJson: string | null;
 }
 
+export interface StoredPilotConfig {
+  readonly merchantId: string;
+  readonly merchantName: string;
+  readonly perTxCapMicroPi: string;
+  readonly dailyCapMicroPi: string;
+  readonly epochGlobalCapMicroPi: string;
+  readonly cooldownSeconds: string;
+}
+
+export interface StoredPilotState {
+  readonly merchantId: string;
+  readonly epoch: number;
+  readonly merchantDailyUsedMicroPi: string;
+  readonly epochGlobalUsedMicroPi: string;
+  readonly lastSettledUnixSec: string | null;
+  readonly receipts: ReadonlyArray<PilotReconciliationReceipt>;
+}
+
+export interface PersistedOrionStateV3
+  extends Omit<PersistedOrionStateV2, "version"> {
+  readonly version: 3;
+  readonly migratedFromVersion: 1 | 2 | null;
+  readonly priorSnapshotJson: string | null;
+  readonly pilotConfig: StoredPilotConfig;
+  readonly pilotState: StoredPilotState;
+}
+
 const DEFAULT_RESERVES_USD_MICRO = 3_455_749_000_000n;
 const DEFAULT_LIABILITIES_USD_MICRO = 3_141_590_000_000n;
+
+function defaultStoredPilotConfig(): StoredPilotConfig {
+  const cfg = createDefaultMerchantCapConfig();
+  return {
+    merchantId: cfg.merchantId,
+    merchantName: cfg.merchantName,
+    perTxCapMicroPi: cfg.perTxCapMicroPi.toString(10),
+    dailyCapMicroPi: cfg.dailyCapMicroPi.toString(10),
+    epochGlobalCapMicroPi: cfg.epochGlobalCapMicroPi.toString(10),
+    cooldownSeconds: cfg.cooldownSeconds.toString(10),
+  };
+}
+
+function defaultStoredPilotState(epoch: number): StoredPilotState {
+  return {
+    merchantId: "ID-KNG-PILOT-001",
+    epoch,
+    merchantDailyUsedMicroPi: "0",
+    epochGlobalUsedMicroPi: "0",
+    lastSettledUnixSec: null,
+    receipts: [],
+  };
+}
 
 export function createDefaultPersistedStateV1(): PersistedOrionStateV1 {
   const initialToken = createDiodeToken("ORION-UNIT-001", "CB", 1_000_000n);
@@ -140,9 +195,8 @@ export function createDefaultPersistedStateV1(): PersistedOrionStateV1 {
 }
 
 export function createDefaultPersistedStateV2(): PersistedOrionStateV2 {
-  const v1 = createDefaultPersistedStateV1();
   return {
-    ...v1,
+    ...createDefaultPersistedStateV1(),
     version: 2,
     migratedFromV1: false,
     chaosSeed: "20261231",
@@ -150,31 +204,50 @@ export function createDefaultPersistedStateV2(): PersistedOrionStateV2 {
   };
 }
 
-/**
- * Pure, testable migration function converting any valid V1.0 state snapshot
- * losslessly to V2.0 while preserving every BigInt decimal string field.
- */
-export function migrateV1ToV2(
-  v1: PersistedOrionStateV1
-): PersistedOrionStateV2 {
-  // Validate all BigInt string fields parse cleanly during migration
-  BigInt(v1.pegUsdMicro);
-  BigInt(v1.fxUsdIdr);
-  BigInt(v1.activeAmountMicroPi);
-  BigInt(v1.verifiedReservesUsdMicro);
-  BigInt(v1.circulatingCbLiabilitiesUsdMicro);
-  BigInt(v1.diodeToken.amountMicroPi);
-  for (const ev of v1.lineageEvents) {
+export function createDefaultPersistedStateV3(): PersistedOrionStateV3 {
+  const v2 = createDefaultPersistedStateV2();
+  return {
+    ...v2,
+    version: 3,
+    migratedFromVersion: null,
+    priorSnapshotJson: null,
+    pilotConfig: defaultStoredPilotConfig(),
+    pilotState: defaultStoredPilotState(v2.epoch),
+  };
+}
+
+function validateCoreBigIntFields(state: {
+  readonly pegUsdMicro: string;
+  readonly fxUsdIdr: string;
+  readonly activeAmountMicroPi: string;
+  readonly verifiedReservesUsdMicro: string;
+  readonly circulatingCbLiabilitiesUsdMicro: string;
+  readonly diodeToken: { readonly amountMicroPi: string };
+  readonly lineageEvents: ReadonlyArray<{ readonly amountMicroPi: string }>;
+  readonly ledger: DualLedgerState;
+}): void {
+  BigInt(state.pegUsdMicro);
+  BigInt(state.fxUsdIdr);
+  BigInt(state.activeAmountMicroPi);
+  BigInt(state.verifiedReservesUsdMicro);
+  BigInt(state.circulatingCbLiabilitiesUsdMicro);
+  BigInt(state.diodeToken.amountMicroPi);
+  for (const ev of state.lineageEvents) {
     BigInt(ev.amountMicroPi);
   }
-  for (const entry of v1.ledger.entries) {
+  for (const entry of state.ledger.entries) {
     BigInt(entry.totalDebitsMicroPi);
     BigInt(entry.totalCreditsMicroPi);
     for (const line of entry.lines) {
       BigInt(line.amountMicroPi);
     }
   }
+}
 
+export function migrateV1ToV2(
+  v1: PersistedOrionStateV1
+): PersistedOrionStateV2 {
+  validateCoreBigIntFields(v1);
   return {
     ...v1,
     version: 2,
@@ -184,34 +257,70 @@ export function migrateV1ToV2(
   };
 }
 
-/**
- * Extracts a clean V1.0 rollback snapshot from the current V2.0 state.
- */
-export function exportV1RollbackSnapshot(
+export function migrateV2ToV3(
   v2: PersistedOrionStateV2
+): PersistedOrionStateV3 {
+  validateCoreBigIntFields(v2);
+  BigInt(v2.chaosSeed);
+  return {
+    ...v2,
+    version: 3,
+    migratedFromVersion: 2,
+    priorSnapshotJson: JSON.stringify(v2, null, 2),
+    pilotConfig: defaultStoredPilotConfig(),
+    pilotState: defaultStoredPilotState(v2.epoch),
+  };
+}
+
+export function migrateV1ToV3(
+  v1: PersistedOrionStateV1
+): PersistedOrionStateV3 {
+  const v2 = migrateV1ToV2(v1);
+  return {
+    ...migrateV2ToV3(v2),
+    migratedFromVersion: 1,
+    priorSnapshotJson: JSON.stringify(v1, null, 2),
+  };
+}
+
+export function exportV1RollbackSnapshot(
+  state: PersistedOrionStateV2 | PersistedOrionStateV3
 ): PersistedOrionStateV1 {
   return {
     version: 1,
-    epoch: v2.epoch,
-    language: v2.language,
-    currency: v2.currency,
-    auditorMode: v2.auditorMode,
-    activeTab: v2.activeTab > 5 ? 0 : v2.activeTab,
-    pegUsdMicro: v2.pegUsdMicro,
-    fxUsdIdr: v2.fxUsdIdr,
-    activeAmountMicroPi: v2.activeAmountMicroPi,
-    lineageEvents: v2.lineageEvents,
-    diodeToken: v2.diodeToken,
-    ledger: v2.ledger,
-    verifiedReservesUsdMicro: v2.verifiedReservesUsdMicro,
-    circulatingCbLiabilitiesUsdMicro: v2.circulatingCbLiabilitiesUsdMicro,
-    selectedRail: v2.selectedRail,
-    approvedSignerIds: v2.approvedSignerIds,
+    epoch: state.epoch,
+    language: state.language,
+    currency: state.currency,
+    auditorMode: state.auditorMode,
+    activeTab: state.activeTab > 5 ? 0 : state.activeTab,
+    pegUsdMicro: state.pegUsdMicro,
+    fxUsdIdr: state.fxUsdIdr,
+    activeAmountMicroPi: state.activeAmountMicroPi,
+    lineageEvents: state.lineageEvents,
+    diodeToken: state.diodeToken,
+    ledger: state.ledger,
+    verifiedReservesUsdMicro: state.verifiedReservesUsdMicro,
+    circulatingCbLiabilitiesUsdMicro: state.circulatingCbLiabilitiesUsdMicro,
+    selectedRail: state.selectedRail,
+    approvedSignerIds: state.approvedSignerIds,
+  };
+}
+
+export function exportV2RollbackSnapshot(
+  state: PersistedOrionStateV3
+): PersistedOrionStateV2 {
+  return {
+    ...exportV1RollbackSnapshot(state),
+    version: 2,
+    migratedFromV1: state.migratedFromV1,
+    chaosSeed: state.chaosSeed,
+    lastV1SnapshotJson: state.lastV1SnapshotJson,
+    activeTab: state.activeTab > 8 ? 0 : state.activeTab,
   };
 }
 
 export function hydrateDiodeToken(
-  stored: PersistedOrionStateV2["diodeToken"]
+  stored: PersistedOrionStateV3["diodeToken"]
 ): DiodeAssetToken {
   return {
     tokenId: stored.tokenId,
@@ -226,7 +335,7 @@ export function hydrateDiodeToken(
 
 export function serializeDiodeToken(
   token: DiodeAssetToken
-): PersistedOrionStateV2["diodeToken"] {
+): PersistedOrionStateV3["diodeToken"] {
   return {
     tokenId: token.tokenId,
     provenanceClass: token.provenanceClass,
@@ -238,31 +347,48 @@ export function serializeDiodeToken(
   };
 }
 
-export function loadPersistedStateV2(): PersistedOrionStateV2 {
-  const fallback = createDefaultPersistedStateV2();
+export function loadPersistedStateV3(): PersistedOrionStateV3 {
+  const fallback = createDefaultPersistedStateV3();
   try {
+    const rawV3 = window.localStorage.getItem(STORAGE_KEY_V3);
+    if (rawV3) {
+      const parsed = JSON.parse(rawV3) as Partial<PersistedOrionStateV3>;
+      if (parsed.version === 3) {
+        const merged: PersistedOrionStateV3 = {
+          ...fallback,
+          ...parsed,
+          version: 3,
+          pilotConfig: parsed.pilotConfig ?? fallback.pilotConfig,
+          pilotState: parsed.pilotState ?? fallback.pilotState,
+        };
+        validateCoreBigIntFields(merged);
+        BigInt(merged.chaosSeed);
+        BigInt(merged.pilotConfig.perTxCapMicroPi);
+        BigInt(merged.pilotConfig.dailyCapMicroPi);
+        BigInt(merged.pilotConfig.epochGlobalCapMicroPi);
+        BigInt(merged.pilotState.merchantDailyUsedMicroPi);
+        BigInt(merged.pilotState.epochGlobalUsedMicroPi);
+        return merged;
+      }
+    }
+
+    // Attempt lossless migration from v2
     const rawV2 = window.localStorage.getItem(STORAGE_KEY_V2);
     if (rawV2) {
       const parsedV2 = JSON.parse(rawV2) as Partial<PersistedOrionStateV2>;
       if (parsedV2.version === 2) {
-        BigInt(parsedV2.pegUsdMicro ?? fallback.pegUsdMicro);
-        BigInt(parsedV2.fxUsdIdr ?? fallback.fxUsdIdr);
-        BigInt(parsedV2.activeAmountMicroPi ?? fallback.activeAmountMicroPi);
-        BigInt(parsedV2.verifiedReservesUsdMicro ?? fallback.verifiedReservesUsdMicro);
-        BigInt(
-          parsedV2.circulatingCbLiabilitiesUsdMicro ??
-            fallback.circulatingCbLiabilitiesUsdMicro
-        );
-        BigInt(parsedV2.chaosSeed ?? fallback.chaosSeed);
-        return {
-          ...fallback,
+        const completeV2: PersistedOrionStateV2 = {
+          ...createDefaultPersistedStateV2(),
           ...parsedV2,
           version: 2,
         };
+        const migrated = migrateV2ToV3(completeV2);
+        window.localStorage.setItem(STORAGE_KEY_V3, JSON.stringify(migrated));
+        return migrated;
       }
     }
 
-    // Attempt lossless automatic migration from orion-parity-state-v1
+    // Attempt direct lossless migration from v1
     const rawV1 = window.localStorage.getItem(STORAGE_KEY_V1);
     if (rawV1) {
       const parsedV1 = JSON.parse(rawV1) as Partial<PersistedOrionStateV1>;
@@ -272,8 +398,8 @@ export function loadPersistedStateV2(): PersistedOrionStateV2 {
           ...parsedV1,
           version: 1,
         };
-        const migrated = migrateV1ToV2(completeV1);
-        window.localStorage.setItem(STORAGE_KEY_V2, JSON.stringify(migrated));
+        const migrated = migrateV1ToV3(completeV1);
+        window.localStorage.setItem(STORAGE_KEY_V3, JSON.stringify(migrated));
         return migrated;
       }
     }
@@ -284,9 +410,9 @@ export function loadPersistedStateV2(): PersistedOrionStateV2 {
   }
 }
 
-export function savePersistedStateV2(state: PersistedOrionStateV2): void {
+export function savePersistedStateV3(state: PersistedOrionStateV3): void {
   try {
-    window.localStorage.setItem(STORAGE_KEY_V2, JSON.stringify(state));
+    window.localStorage.setItem(STORAGE_KEY_V3, JSON.stringify(state));
   } catch {
     // Ignore storage quota or private browsing errors gracefully.
   }

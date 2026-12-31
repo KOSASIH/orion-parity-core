@@ -27,7 +27,10 @@ Sovereign Dual-Clearing Substrate (**SDCS-Ω / ORION-PARITY**) — deterministic
 | `packages/verifier-sdk` | V2.0 SDK | Zero-dependency adapter verification (`verifyDepositTag`, `reconcileDualBooks`, `verifyEnvelopeDigest`) emitting deterministic SHA-256 verdicts |
 | `packages/chaos-lab` | V2.0 Faults | Seeded fault-injection runner testing `CB + 1n μPI NCB`, Merkle replay, `9,999 bps` reserve cliff drop, quorum shortfall, and forged AI signing |
 | `packages/readiness-gate` | V2.0 Gate | Six-check pre-publication readiness evaluator (`op-readiness/2.0`) validated against `schemas/op-readiness-2.0.schema.json` |
-| `web/` & `src/` | UI (V2.0) | React + TypeScript + Tailwind CSS dashboard with 9 tabs, `EN/ID`, `USD/IDR`, `AUDITOR` lock, and lossless `v1` → `v2` persistence |
+| `packages/pilot-cap` | V3.0 Pilot | Capped merchant pilot settlement controller (`perTxCapMicroPi`, `dailyCapMicroPi`, cooldown, rail separation, reserve gate) |
+| `packages/cold-ceremony` | V3.0 Ceremony | Four-step offline/air-gapped `3-of-5` ceremony state machine rejecting duplicates, expired epochs, shortfalls, and AI signing |
+| `packages/proof-archive` | V3.0 Archive | Append-only SHA-256 hash-chained `op-proof-bundle/3.0` builder & offline verifier validated against `schemas/op-proof-bundle-3.0.schema.json` |
+| `web/` & `src/` | UI (V3.0) | React + TypeScript + Tailwind CSS dashboard with 12 tabs, `EN/ID`, `USD/IDR`, `AUDITOR` lock, and lossless `v1`/`v2` → `v3` persistence |
 
 ## Commands
 
@@ -38,8 +41,10 @@ pnpm run test
 pnpm run validate:schema
 pnpm run sdk:verify
 pnpm run gate:check
+pnpm run pilot:dry-run
+pnpm run archive:verify
 pnpm run sandbox:simulate -- --amount-micro-pi=1000000 --transition=CB_TO_NCB --currency=IDR
-pnpm run web:dev
+pnpm run web:build
 ```
 
 ## Maintainer & License
