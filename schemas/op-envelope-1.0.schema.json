@@ -1,0 +1,190 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/KOSASIH/orion-parity-core/schemas/op-envelope-1.0.schema.json",
+  "title": "ORION-PARITY Settlement Attestation Envelope (op-envelope/1.0)",
+  "description": "Canonical JSON Schema Draft 2020-12 validating hybrid-attested Sovereign Dual-Clearing Substrate simulation envelopes. All BigInt monetary, FX, and basis-point fields are serialized as unsigned base-10 integer strings.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "mode",
+    "epoch",
+    "provenanceClass",
+    "diodeState",
+    "amountMicroPi",
+    "pegUsdMicro",
+    "fxUsdIdr",
+    "valuationUsdMicro",
+    "valuationIdrMicro",
+    "zkLineageRoot",
+    "reserveCoverageBps",
+    "circuitBreakerState",
+    "railFormat",
+    "payloadDigestSha256",
+    "canonicalDigestSha256",
+    "quorum",
+    "disclaimer"
+  ],
+  "properties": {
+    "schema": {
+      "const": "op-envelope/1.0"
+    },
+    "mode": {
+      "const": "SIMULATION / SANDBOX"
+    },
+    "epoch": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "timestampIso": {
+      "type": "string",
+      "minLength": 10
+    },
+    "provenanceClass": {
+      "type": "string",
+      "enum": ["CB", "NCB"]
+    },
+    "diodeState": {
+      "type": "string",
+      "enum": ["LOCKED_INTERNAL", "TAINTED_EXCHANGE"]
+    },
+    "amountMicroPi": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)$",
+      "description": "Unsigned BigInt micro-PI amount scaled by MICRO_SCALE = 1_000_000n."
+    },
+    "pegUsdMicro": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)$",
+      "description": "Canonical simulated peg rate in micro-USD per 1 PI (314159000000)."
+    },
+    "fxUsdIdr": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]*$",
+      "description": "Integer IDR per 1 USD exchange rate (default 16000)."
+    },
+    "valuationUsdMicro": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)$",
+      "description": "Exact integer micro-USD valuation derived from amountMicroPi and pegUsdMicro."
+    },
+    "valuationIdrMicro": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)$",
+      "description": "Exact integer micro-IDR valuation derived from valuationUsdMicro * fxUsdIdr."
+    },
+    "zkLineageRoot": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "SHA-256 hex root digest of the ZK-MLN provenance Merkle tree."
+    },
+    "reserveCoverageBps": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)$",
+      "description": "Integer basis points reserve coverage (10000 = 100.00%)."
+    },
+    "circuitBreakerState": {
+      "type": "string",
+      "enum": ["CLOSED", "CIRCUIT_BREAKER_OPEN"]
+    },
+    "railFormat": {
+      "type": "string",
+      "enum": [
+        "ISO20022_PACS_008",
+        "ISO20022_CAMT_053",
+        "EXCHANGE_PROVENANCE_TAG",
+        "BI_FAST_SANDBOX",
+        "QRIS_SANDBOX"
+      ]
+    },
+    "payloadDigestSha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "canonicalDigestSha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "quorum": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "aiDirectSigning",
+        "scheme",
+        "threshold",
+        "totalSigners",
+        "approvedCount",
+        "quorumSatisfied",
+        "approvals"
+      ],
+      "properties": {
+        "aiDirectSigning": {
+          "const": false
+        },
+        "scheme": {
+          "const": "HYBRID-ED25519-ML-DSA-65-SIM"
+        },
+        "threshold": {
+          "type": "integer",
+          "const": 3
+        },
+        "totalSigners": {
+          "type": "integer",
+          "const": 5
+        },
+        "approvedCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "quorumSatisfied": {
+          "type": "boolean"
+        },
+        "approvals": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 5,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "signerId",
+              "role",
+              "hardwareKeyFingerprint",
+              "approved",
+              "signatureHex"
+            ],
+            "properties": {
+              "signerId": {
+                "type": "string",
+                "minLength": 2
+              },
+              "role": {
+                "type": "string",
+                "minLength": 2
+              },
+              "hardwareKeyFingerprint": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{16,64}$"
+              },
+              "approved": {
+                "type": "boolean"
+              },
+              "approvedAtIso": {
+                "type": "string"
+              },
+              "signatureHex": {
+                "type": "string",
+                "pattern": "^([0-9a-f]{64}|)$"
+              }
+            }
+          }
+        }
+      }
+    },
+    "disclaimer": {
+      "type": "string",
+      "minLength": 20
+    }
+  }
+}

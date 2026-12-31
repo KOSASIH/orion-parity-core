@@ -1,0 +1,6 @@
+{
+  "name": "ORION-PARITY Command Center",
+  "description": "Sovereign Dual-Clearing Substrate (SDCS-Ω) simulation workbench for Pi Network Dual Value System architecture.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

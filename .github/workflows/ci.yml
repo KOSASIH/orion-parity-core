@@ -1,0 +1,48 @@
+name: ORION-PARITY CI
+
+on:
+  push:
+    branches: ["main", "master"]
+  pull_request:
+    branches: ["main", "master"]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Typecheck, Invariant Tests & Schema Validation
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - name: Setup Node.js >= 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Strict TypeScript typecheck
+        run: pnpm run typecheck
+
+      - name: Run invariant & property tests
+        run: pnpm run test
+
+      - name: Validate op-envelope/1.0 JSON Schema compliance
+        run: pnpm run validate:schema
+
+      - name: Run CLI simulation smoke check
+        run: pnpm run sandbox:simulate -- --amount-micro-pi=1000000 --transition=CB_TO_NCB --currency=IDR
+
+      - name: Build web command center
+        run: pnpm run web:build

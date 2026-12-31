@@ -1,11 +1,43 @@
-<div align="center">
+# KOSASIH/orion-parity-core
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+Sovereign Dual-Clearing Substrate (**SDCS-Ω / ORION-PARITY**) — deterministic TypeScript simulation monorepo and interactive web command center for exploring Pi Network Dual Value System architecture.
 
-  <h1>Built with AI Studio</h2>
+> **SIMULATION / SANDBOX NOTICE:** `EXECUTION_MODE = "SIMULATION / SANDBOX"` and `AI_DIRECT_SIGNING = false`. This repository does not force external exchanges, payment processors, or central banks to honor `PEG_USD_MICRO`, and blocks all fiat payout envelopes whenever verified reserve coverage drops below `MIN_RESERVE_BPS` (`10_000n` = `100.00%`).
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+## Canonical Constants (`packages/shared`)
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+- `MICRO_SCALE = 1_000_000n`
+- `PEG_USD_MICRO = 314_159_000_000n` (US$314,159.000000 per CB PI)
+- `DEFAULT_USD_IDR_RATE = 16_000n` (Rp16,000 per US$1)
+- `MIN_RESERVE_BPS = 10_000n` (100.00% reserve coverage threshold)
+- `AI_DIRECT_SIGNING = false as const`
+- `EXECUTION_MODE = "SIMULATION / SANDBOX" as const`
 
-</div>
+## Monorepo Architecture
+
+| Package | Layer | Responsibility |
+| --- | --- | --- |
+| `packages/shared` | Foundation | Canonical `BigInt` constants, pure integer FX/valuation math, synchronous FIPS 180-4 SHA-256 & HMAC-SHA256 |
+| `packages/zk-lineage` | Layer 1 | `ZK-MLN` domain-separated SHA-256 Merkle lineage proof builder, blind commitments, tamper verifier |
+| `packages/parity-diode` | Layer 2 | Irreversible taint state machine (`CB -> NCB` latched on exchange hop, `NCB -> CB` rejected with `ERR_DIODE_IRREVERSIBLE_PROMOTION`) |
+| `packages/dual-ledger` | Layer 3 | Isolated `CB` and `NCB` double-entry books in `BigInt` micro-units with hash-chained integrity |
+| `packages/reserve-vault` | Layer 4 | Proof-of-Reserve evaluator with automatic `CIRCUIT_BREAKER_OPEN` gate blocking USD/IDR payouts below `10_000n` bps |
+| `packages/omni-rail` | Layer 5 | Deterministic serializers for ISO 20022 (`pacs.008`, `camt.053`), exchange provenance headers, decoupled `BI-FAST` & `QRIS` envelopes |
+| `packages/pq-attest` | Layer 6 | `op-envelope/1.0` hybrid attestation builder with `3-of-5` human/hardware quorum verification and read-only auditor helper |
+| `web/` & `src/` | UI | React + TypeScript + Tailwind CSS interactive command center with `EN/ID`, `USD/IDR`, `AUDITOR` lock, and `orion-parity-state-v1` persistence |
+
+## Commands
+
+```bash
+pnpm install
+pnpm run typecheck
+pnpm run test
+pnpm run validate:schema
+pnpm run sandbox:simulate -- --amount-micro-pi=1000000 --transition=CB_TO_NCB --currency=IDR
+pnpm run web:dev
+```
+
+## Maintainer & License
+
+Maintained by **KOSASIH (kosasihg88@gmail.com) — Kuningan, West Java, Indonesia**.  
+Licensed under the [Apache License, Version 2.0](./LICENSE).
