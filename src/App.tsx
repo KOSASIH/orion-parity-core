@@ -2,12 +2,12 @@
  * @license Apache-2.0
  * Copyright 2026 KOSASIH (kosasihg88@gmail.com) — Kuningan, West Java, Indonesia
  *
- * ORION-PARITY Command Center — Sovereign Dual-Clearing Substrate (SDCS-Ω)
- * Interactive Sandbox Dashboard connected directly to all 6 pure-TypeScript packages.
+ * ORION-PARITY Command Center V2.0 — Sovereign Dual-Clearing Substrate (SDCS-Ω)
+ * Interactive Sandbox Dashboard connected directly to all V1.0 & V2.0 packages.
  */
 
 import { useEffect, useMemo, useState } from "react";
-import { Lock, Menu, RotateCcw, X } from "lucide-react";
+import { Download, Lock, Menu, RotateCcw, X } from "lucide-react";
 import {
   AI_DIRECT_SIGNING,
   computeIdrMicroFromUsdMicro,
@@ -35,11 +35,12 @@ import { serializeOmniRail } from "../packages/omni-rail/src/index.ts";
 import { buildOpEnvelopeV1 } from "../packages/pq-attest/src/index.ts";
 import { COPY } from "./i18n.ts";
 import {
-  createDefaultPersistedState,
+  createDefaultPersistedStateV2,
+  exportV1RollbackSnapshot,
   hydrateDiodeToken,
-  loadPersistedState,
-  type PersistedOrionStateV1,
-  savePersistedState,
+  loadPersistedStateV2,
+  type PersistedOrionStateV2,
+  savePersistedStateV2,
   serializeDiodeToken,
 } from "./state.ts";
 import { ZkLineageWorkbench } from "./components/ZkLineageWorkbench.tsx";
@@ -48,15 +49,18 @@ import { DualLedgerWorkbench } from "./components/DualLedgerWorkbench.tsx";
 import { ReserveVaultWorkbench } from "./components/ReserveVaultWorkbench.tsx";
 import { OmniRailWorkbench } from "./components/OmniRailWorkbench.tsx";
 import { QuorumSealerWorkbench } from "./components/QuorumSealerWorkbench.tsx";
+import { VerifierSdkWorkbench } from "./components/VerifierSdkWorkbench.tsx";
+import { ChaosLabWorkbench } from "./components/ChaosLabWorkbench.tsx";
+import { ReadinessGateWorkbench } from "./components/ReadinessGateWorkbench.tsx";
 
 export default function App() {
-  const [state, setState] = useState<PersistedOrionStateV1>(() =>
-    loadPersistedState()
+  const [state, setState] = useState<PersistedOrionStateV2>(() =>
+    loadPersistedStateV2()
   );
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   useEffect(() => {
-    savePersistedState(state);
+    savePersistedStateV2(state);
   }, [state]);
 
   const copy = COPY[state.language];
@@ -99,7 +103,7 @@ export default function App() {
     [verifiedReservesUsdMicro, circulatingCbLiabilitiesUsdMicro]
   );
 
-  // Layer 5: Omni-Rail payload (bypass gate strictly for preview digesting while flagging blocked status)
+  // Layer 5: Omni-Rail payload (preview mode; blocked status surfaced in UI)
   const railPayload = useMemo(
     () =>
       serializeOmniRail(
@@ -135,7 +139,7 @@ export default function App() {
     ]
   );
 
-  // Layer 6: Hybrid attestation envelope (aiDirectSigning permanently locked to false)
+  // Layer 6: Hybrid attestation envelope (aiDirectSigning locked to false)
   const opEnvelope = useMemo(
     () =>
       buildOpEnvelopeV1({
@@ -184,7 +188,7 @@ export default function App() {
       ? formatMicroIdr(computeIdrMicroFromUsdMicro(pegUsdMicro, fxUsdIdr))
       : formatMicroUsd(pegUsdMicro, 2);
 
-  // --- Read-only preference handlers ---
+  // --- Read-only preference & export handlers ---
   const setLanguage = (language: LanguageCode) => {
     setState((prev) => ({ ...prev, language }));
   };
@@ -202,10 +206,25 @@ export default function App() {
     setMobileNavOpen(false);
   };
 
+  const handleExportV1Rollback = () => {
+    const v1Snapshot =
+      state.lastV1SnapshotJson ??
+      JSON.stringify(exportV1RollbackSnapshot(state), null, 2);
+    const blob = new Blob([v1Snapshot], {
+      type: "application/json;charset=utf-8",
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "orion-parity-state-v1-rollback.json";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   // --- State-mutating handlers (ALL guarded internally when auditorMode is true) ---
   const handleResetSandbox = () => {
     if (state.auditorMode) return;
-    const fresh = createDefaultPersistedState();
+    const fresh = createDefaultPersistedStateV2();
     setState({
       ...fresh,
       language: state.language,
@@ -351,6 +370,11 @@ export default function App() {
     }));
   };
 
+  const handleUpdateChaosSeed = (chaosSeed: string) => {
+    if (state.auditorMode) return;
+    setState((prev) => ({ ...prev, chaosSeed }));
+  };
+
   const activeLayerMeta = [
     { title: copy.layer1Title, desc: copy.layer1Desc },
     { title: copy.layer2Title, desc: copy.layer2Desc },
@@ -358,6 +382,9 @@ export default function App() {
     { title: copy.layer4Title, desc: copy.layer4Desc },
     { title: copy.layer5Title, desc: copy.layer5Desc },
     { title: copy.layer6Title, desc: copy.layer6Desc },
+    { title: copy.layer7Title, desc: copy.layer7Desc },
+    { title: copy.layer8Title, desc: copy.layer8Desc },
+    { title: copy.layer9Title, desc: copy.layer9Desc },
   ][state.activeTab] ?? { title: copy.layer1Title, desc: copy.layer1Desc };
 
   const sidebarContent = (
@@ -369,33 +396,73 @@ export default function App() {
         <div className="text-xs text-slate-500 mt-0.5">{copy.brandSubtitle}</div>
       </div>
 
-      <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto" aria-label="Architecture layers">
-        <div className="px-2.5 pb-2 text-[11px] font-medium text-slate-400">
-          {copy.navTitle}
+      <nav
+        className="flex-1 px-3 py-4 space-y-5 overflow-y-auto"
+        aria-label="Architecture layers"
+      >
+        <div className="space-y-1">
+          <div className="px-2.5 pb-1 text-[11px] font-medium text-slate-400">
+            {copy.navTitleV1}
+          </div>
+          {copy.navSections.slice(0, 6).map((label, idx) => {
+            const active = state.activeTab === idx;
+            return (
+              <button
+                key={label}
+                type="button"
+                onClick={() => setActiveTab(idx)}
+                className={`w-full text-left px-3 py-2 text-xs font-medium transition-colors whitespace-nowrap truncate ${
+                  active
+                    ? "bg-blue-50 text-blue-900 font-semibold"
+                    : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                }`}
+              >
+                {label}
+              </button>
+            );
+          })}
         </div>
-        {copy.navSections.map((label, idx) => {
-          const active = state.activeTab === idx;
-          return (
-            <button
-              key={label}
-              type="button"
-              onClick={() => setActiveTab(idx)}
-              className={`w-full text-left px-3 py-2 text-xs font-medium transition-colors whitespace-nowrap truncate ${
-                active
-                  ? "bg-blue-50 text-blue-900 font-semibold"
-                  : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
-              }`}
-            >
-              {label}
-            </button>
-          );
-        })}
+
+        <div className="space-y-1 pt-2 border-t border-slate-100">
+          <div className="px-2.5 pb-1 text-[11px] font-medium text-slate-400">
+            {copy.navTitleV2}
+          </div>
+          {copy.navSections.slice(6).map((label, offset) => {
+            const idx = offset + 6;
+            const active = state.activeTab === idx;
+            return (
+              <button
+                key={label}
+                type="button"
+                onClick={() => setActiveTab(idx)}
+                className={`w-full text-left px-3 py-2 text-xs font-medium transition-colors whitespace-nowrap truncate ${
+                  active
+                    ? "bg-blue-50 text-blue-900 font-semibold"
+                    : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                }`}
+              >
+                {label}
+              </button>
+            );
+          })}
+        </div>
       </nav>
 
-      <div className="px-5 py-4 border-t border-slate-200 text-[11px] text-slate-500 space-y-1">
-        <div className="font-mono text-slate-700">
-          {EXECUTION_MODE}
-        </div>
+      <div className="px-4 py-4 border-t border-slate-200 space-y-2.5 text-[11px] text-slate-500">
+        {state.migratedFromV1 && (
+          <div className="text-emerald-700 font-medium">
+            {copy.migratedBadge}
+          </div>
+        )}
+        <button
+          type="button"
+          onClick={handleExportV1Rollback}
+          className="w-full py-1.5 px-2.5 border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 text-[11px] font-medium flex items-center justify-center gap-1.5 whitespace-nowrap"
+        >
+          <Download className="w-3 h-3" />
+          {copy.rollbackV1}
+        </button>
+        <div className="font-mono text-slate-700 pt-0.5">{EXECUTION_MODE}</div>
         <div>{copy.footerNote}</div>
       </div>
     </div>
@@ -702,6 +769,32 @@ export default function App() {
                   onToggleSigner={handleToggleSigner}
                   onIncrementEpoch={handleIncrementEpoch}
                   downloadLabel={copy.downloadJson}
+                />
+              )}
+
+              {state.activeTab === 6 && (
+                <VerifierSdkWorkbench
+                  language={state.language}
+                  ledger={state.ledger}
+                  activeEnvelope={opEnvelope}
+                  activeZkRoot={lineageTree.root}
+                />
+              )}
+
+              {state.activeTab === 7 && (
+                <ChaosLabWorkbench
+                  language={state.language}
+                  auditorMode={state.auditorMode}
+                  seedString={state.chaosSeed}
+                  onUpdateSeed={handleUpdateChaosSeed}
+                />
+              )}
+
+              {state.activeTab === 8 && (
+                <ReadinessGateWorkbench
+                  language={state.language}
+                  ledger={state.ledger}
+                  activeEnvelope={opEnvelope}
                 />
               )}
             </div>

@@ -1,4 +1,4 @@
-name: ORION-PARITY CI
+name: ORION-PARITY CI (V2.0)
 
 on:
   push:
@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   verify:
-    name: Typecheck, Invariant Tests & Schema Validation
+    name: Typecheck, V1+V2 Tests, SDK Verify & Readiness Gate
     runs-on: ubuntu-latest
 
     steps:
@@ -35,11 +35,17 @@ jobs:
       - name: Strict TypeScript typecheck
         run: pnpm run typecheck
 
-      - name: Run invariant & property tests
+      - name: Run V1.0 and V2.0 invariant & property tests
         run: pnpm run test
 
       - name: Validate op-envelope/1.0 JSON Schema compliance
         run: pnpm run validate:schema
+
+      - name: Run Verifier SDK fixture verification
+        run: pnpm run sdk:verify
+
+      - name: Execute V2.0 Readiness Gate (op-readiness/2.0)
+        run: pnpm run gate:check
 
       - name: Run CLI simulation smoke check
         run: pnpm run sandbox:simulate -- --amount-micro-pi=1000000 --transition=CB_TO_NCB --currency=IDR

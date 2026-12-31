@@ -24,7 +24,10 @@ Sovereign Dual-Clearing Substrate (**SDCS-Ω / ORION-PARITY**) — deterministic
 | `packages/reserve-vault` | Layer 4 | Proof-of-Reserve evaluator with automatic `CIRCUIT_BREAKER_OPEN` gate blocking USD/IDR payouts below `10_000n` bps |
 | `packages/omni-rail` | Layer 5 | Deterministic serializers for ISO 20022 (`pacs.008`, `camt.053`), exchange provenance headers, decoupled `BI-FAST` & `QRIS` envelopes |
 | `packages/pq-attest` | Layer 6 | `op-envelope/1.0` hybrid attestation builder with `3-of-5` human/hardware quorum verification and read-only auditor helper |
-| `web/` & `src/` | UI | React + TypeScript + Tailwind CSS interactive command center with `EN/ID`, `USD/IDR`, `AUDITOR` lock, and `orion-parity-state-v1` persistence |
+| `packages/verifier-sdk` | V2.0 SDK | Zero-dependency adapter verification (`verifyDepositTag`, `reconcileDualBooks`, `verifyEnvelopeDigest`) emitting deterministic SHA-256 verdicts |
+| `packages/chaos-lab` | V2.0 Faults | Seeded fault-injection runner testing `CB + 1n μPI NCB`, Merkle replay, `9,999 bps` reserve cliff drop, quorum shortfall, and forged AI signing |
+| `packages/readiness-gate` | V2.0 Gate | Six-check pre-publication readiness evaluator (`op-readiness/2.0`) validated against `schemas/op-readiness-2.0.schema.json` |
+| `web/` & `src/` | UI (V2.0) | React + TypeScript + Tailwind CSS dashboard with 9 tabs, `EN/ID`, `USD/IDR`, `AUDITOR` lock, and lossless `v1` → `v2` persistence |
 
 ## Commands
 
@@ -33,6 +36,8 @@ pnpm install
 pnpm run typecheck
 pnpm run test
 pnpm run validate:schema
+pnpm run sdk:verify
+pnpm run gate:check
 pnpm run sandbox:simulate -- --amount-micro-pi=1000000 --transition=CB_TO_NCB --currency=IDR
 pnpm run web:dev
 ```

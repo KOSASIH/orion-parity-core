@@ -1,0 +1,14 @@
+{
+  "fixtureType": "depositTag",
+  "mode": "SIMULATION / SANDBOX",
+  "schema": "op-envelope/1.0",
+  "epoch": 4,
+  "provenanceClass": "CB",
+  "diodeState": "LOCKED_INTERNAL",
+  "amountMicroPi": "1000000",
+  "ncbComponentMicroPi": "0",
+  "reserveCoverageBps": "9999",
+  "circuitBreakerState": "CIRCUIT_BREAKER_OPEN",
+  "zkLineageRoot": "3d848b981545aab2e99ebeb7af793e59938cf6c484db3dbf6c68709eaa921318",
+  "aiDirectSigning": false
+}

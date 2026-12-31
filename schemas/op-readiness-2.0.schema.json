@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/KOSASIH/orion-parity-core/schemas/op-readiness-2.0.schema.json",
+  "title": "ORION-PARITY Audit Readiness Gate Bundle (op-readiness/2.0)",
+  "description": "JSON Schema Draft 2020-12 validating the six-check pre-publication and sandbox-to-pilot readiness gate report.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "mode",
+    "aiDirectSigning",
+    "timestampIso",
+    "overallStatus",
+    "passedCount",
+    "failedCount",
+    "totalChecks",
+    "checks",
+    "contentDigestSha256"
+  ],
+  "properties": {
+    "schema": {
+      "const": "op-readiness/2.0"
+    },
+    "mode": {
+      "const": "SIMULATION / SANDBOX"
+    },
+    "aiDirectSigning": {
+      "const": false
+    },
+    "timestampIso": {
+      "type": "string",
+      "minLength": 10
+    },
+    "overallStatus": {
+      "type": "string",
+      "enum": ["PASS", "FAIL"]
+    },
+    "passedCount": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 6
+    },
+    "failedCount": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 6
+    },
+    "totalChecks": {
+      "const": 6
+    },
+    "checks": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "index",
+          "title",
+          "status",
+          "evidence",
+          "remediation"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 4
+          },
+          "index": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 6
+          },
+          "title": {
+            "type": "string",
+            "minLength": 4
+          },
+          "status": {
+            "type": "string",
+            "enum": ["PASS", "FAIL"]
+          },
+          "evidence": {
+            "type": "string",
+            "minLength": 4
+          },
+          "remediation": {
+            "type": "string",
+            "minLength": 4
+          }
+        }
+      }
+    },
+    "contentDigestSha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}
