@@ -4,7 +4,7 @@
  *
  * CLI Atomic Cross-Epoch Netting & Arbitrage Cycle Guard (`pnpm run netting:atomic`).
  * Exits with code 1 on any partial commit, cycle bypass, reserve shortfall, or
- * aiDirectSigning: true violation.
+ * forged aiDirectSigning=true violation.
  */
 
 import {

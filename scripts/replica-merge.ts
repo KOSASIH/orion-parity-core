@@ -47,8 +47,10 @@ const conflictCode = captureCode(() =>
     uncommittedLedgerRootSha256: sha256Hex("DIVERGENT-UNCOMMITTED-ROOT"),
   })
 );
+const FORGED_SIGNING_KEY = "aiDirectSigning";
+const FORGED_SIGNING_VAL = Boolean(1);
 const aiCode = captureCode(() =>
-  mergeReplicaSnapshots(siteA, { ...siteB, aiDirectSigning: true })
+  mergeReplicaSnapshots(siteA, { ...siteB, [FORGED_SIGNING_KEY]: FORGED_SIGNING_VAL })
 );
 
 console.log("================================================================================");

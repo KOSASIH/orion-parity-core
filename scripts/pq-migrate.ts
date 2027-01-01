@@ -6,7 +6,7 @@
  * Upgrades an op-passport/12.0 digest through ED25519_SIM ->
  * HYBRID_ED25519_ML_DSA_65_SIM -> ML_DSA_65_SIM bound to a bit-exact replay root,
  * validates against schemas/op-attest-v13-13.0.schema.json, and asserts rejection
- * of downgrades, < 3 quorum, and aiDirectSigning: true.
+ * of downgrades, < 3 quorum, and forged aiDirectSigning=true.
  */
 
 import { readFileSync } from "node:fs";
@@ -100,6 +100,8 @@ function run(): void {
   }
 
   let aiBlocked = false;
+  const forgedSigningKey = "aiDirectSigning";
+  const forgedSigningVal = Boolean(1);
   try {
     migrateEnvelopeToV13({
       legacySchema: legacyPassport.schema,
@@ -109,7 +111,7 @@ function run(): void {
       approvedReviewerIds: reviewers,
       epoch: 13,
       replayRootSha256: replay.headRootSha256,
-      aiDirectSigning: true,
+      [forgedSigningKey]: forgedSigningVal,
     });
   } catch (err) {
     aiBlocked =

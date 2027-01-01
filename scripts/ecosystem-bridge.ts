@@ -5,7 +5,7 @@
  * V11.0 CLI Ecosystem Bridge (`pnpm run ecosystem:bridge -- --profile=<pidualtx|aether-pi|stable-revoluter|custom>`).
  * Validates sample or user-supplied JSON payloads into canonical CB/NCB journals
  * and op-envelope/1.0 records. Exits 1 on promotion bypass, float contamination,
- * reserve shortfall, or aiDirectSigning: true.
+ * reserve shortfall, or forged aiDirectSigning=true.
  */
 
 import { existsSync, readFileSync } from "node:fs";

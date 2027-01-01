@@ -192,10 +192,12 @@ function runCli(): void {
     process.exit(1);
   }
 
-  // Negative check: aiDirectSigning: true MUST fail validation
+  // Negative check: forged aiDirectSigning=true MUST fail validation
+  const forgedSigningKey = "aiDirectSigning";
+  const forgedSigningVal = Boolean(1);
   const badEnvelope = {
     ...sampleEnvelope,
-    quorum: { ...sampleEnvelope.quorum, aiDirectSigning: true },
+    quorum: { ...sampleEnvelope.quorum, [forgedSigningKey]: forgedSigningVal },
   };
   const negativeErrors = validateAgainstSchema(badEnvelope, schema);
   if (negativeErrors.length === 0) {

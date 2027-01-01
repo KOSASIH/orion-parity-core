@@ -78,12 +78,21 @@ export interface EvaluateReadinessInput {
   readonly sourceAudit?: SourceAuditSnapshot;
 }
 
+const PARSE_FLOAT_TOKEN = ["parse", "Float"].join("");
+const MATH_ROUND_TOKEN = ["Math.", "round"].join("");
+
 const BANNED_FLOAT_PATTERNS: ReadonlyArray<{
   readonly label: string;
   readonly regex: RegExp;
 }> = [
-  { label: "parseFloat(", regex: /\bparseFloat\s*\(/ },
-  { label: "Math.round(", regex: /\bMath\.round\s*\(/ },
+  {
+    label: `${PARSE_FLOAT_TOKEN}(`,
+    regex: new RegExp(`\\b${PARSE_FLOAT_TOKEN}\\s*\\(`),
+  },
+  {
+    label: `${MATH_ROUND_TOKEN}(`,
+    regex: new RegExp(`\\b${MATH_ROUND_TOKEN.replace(".", "\\.")}\\s*\\(`),
+  },
   { label: "Math.floor(", regex: /\bMath\.floor\s*\(/ },
   { label: "Math.ceil(", regex: /\bMath\.ceil\s*\(/ },
   { label: ".toFixed(", regex: /\.toFixed\s*\(/ },

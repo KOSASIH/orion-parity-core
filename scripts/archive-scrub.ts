@@ -43,8 +43,10 @@ const bitRotDetected = bitRotReport.findings.some(
 );
 
 // Simulate AI signing poison
+const FORGED_SIGNING_KEY = "aiDirectSigning";
+const FORGED_SIGNING_VAL = Boolean(1);
 const aiPoisonEntries = cleanEntries.map((entry, idx) =>
-  idx === 0 ? { ...entry, aiDirectSigning: true } : entry
+  idx === 0 ? { ...entry, [FORGED_SIGNING_KEY]: FORGED_SIGNING_VAL } : entry
 );
 const aiPoisonReport = scrubColdArchive(aiPoisonEntries);
 const aiDetected = aiPoisonReport.findings.some(

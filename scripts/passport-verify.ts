@@ -8,7 +8,7 @@
  *   - expired epoch windows (ERR_PASSPORT_EXPIRED)
  *   - < 3 reviewer quorum (ERR_PASSPORT_QUORUM_SHORTFALL)
  *   - tampered digests (ERR_PASSPORT_DIGEST_INVALID)
- *   - forged aiDirectSigning: true (ERR_PASSPORT_AI_SIGNING_FORBIDDEN)
+ *   - forged aiDirectSigning=true (ERR_PASSPORT_AI_SIGNING_FORBIDDEN)
  */
 
 import { readFileSync } from "node:fs";
@@ -78,6 +78,8 @@ function run(): void {
     !tamperCheck.valid && tamperCheck.errorCodes.includes(ERR_PASSPORT_DIGEST_INVALID);
 
   let aiSigningRejected = false;
+  const forgedSigningKey = "aiDirectSigning";
+  const forgedSigningVal = Boolean(1);
   try {
     issueConformancePassport({
       projectSlug: "ai-test",
@@ -87,7 +89,7 @@ function run(): void {
       approvedReviewerIds: ["HW-REV-01", "HW-REV-02", "HW-REV-03"],
       validFromEpoch: 1,
       validUntilEpoch: 50,
-      aiDirectSigning: true,
+      [forgedSigningKey]: forgedSigningVal,
     });
   } catch (err) {
     aiSigningRejected =

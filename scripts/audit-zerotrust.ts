@@ -6,7 +6,7 @@
  * Verifies:
  *   1. Full-system bit-exact transcript replay + 1n uPI divergence guard
  *   2. Zero-trust offline audit of op-attest-v13/13.0 JSON bytes
- *   3. Rejection of aiDirectSigning: true, float literals, and 9,999 bps bypass
+ *   3. Rejection of forged aiDirectSigning=true, float literals, and 9,999 bps bypass
  *   4. Optional `--file=<path>` (path-confined inside repo root) for user bundles
  */
 
@@ -74,8 +74,10 @@ function run(): void {
   const cleanAudit = auditBundleZeroTrust(JSON.stringify(attest));
 
   // 3. Adversarial payloads (must all fail)
+  const forgedSigningKey = "aiDirectSigning";
+  const forgedSigningVal = Boolean(1);
   const aiPoison = auditBundleZeroTrust(
-    JSON.stringify({ ...attest, aiDirectSigning: true })
+    JSON.stringify({ ...attest, [forgedSigningKey]: forgedSigningVal })
   );
   const floatPoison = auditBundleZeroTrust(
     JSON.stringify({

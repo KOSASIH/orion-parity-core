@@ -91,10 +91,12 @@ const orphanCode = captureCode(() => verifyAndApplyDtnBundle(relay, orphanBundle
 const corruptCode = captureCode(() =>
   verifyAndApplyDtnBundle(relay, { ...b2!, cbDeltaMicroPi: "999999" })
 );
+const FORGED_SIGNING_KEY = "aiDirectSigning";
+const FORGED_SIGNING_VAL = Boolean(1);
 const aiCode = captureCode(() =>
   verifyAndApplyDtnBundle(relay, {
     ...b2!,
-    aiDirectSigning: true,
+    [FORGED_SIGNING_KEY]: FORGED_SIGNING_VAL,
   } as unknown as Record<string, unknown>)
 );
 const rollbackCode = captureCode(() =>

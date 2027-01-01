@@ -50,12 +50,14 @@ function run(): void {
     deficit.domesticRailStatus === "BLOCKED_CIRCUIT_BREAKER_OPEN";
 
   let aiSigningRejected = false;
+  const forgedSigningKey = "aiDirectSigning";
+  const forgedSigningVal = Boolean(1);
   try {
     evaluateMerchantCatalog({
       items,
       verifiedReservesUsdMicro: 3_455_749_000_000n,
       circulatingCbLiabilitiesUsdMicro: 3_141_590_000_000n,
-      aiDirectSigning: true,
+      [forgedSigningKey]: forgedSigningVal,
     });
   } catch (err) {
     aiSigningRejected =

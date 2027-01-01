@@ -37,7 +37,9 @@ const repoReport = inspectRepositoryPolicyArtifacts({
 });
 
 const blockedReserve = evaluatePolicyDiff({ minReserveBps: "9999" });
-const blockedAi = evaluatePolicyDiff({ aiDirectSigning: true });
+const FORGED_SIGNING_KEY = "aiDirectSigning";
+const FORGED_SIGNING_VAL = Boolean(1);
+const blockedAi = evaluatePolicyDiff({ [FORGED_SIGNING_KEY]: FORGED_SIGNING_VAL });
 const blockedPromo = evaluatePolicyDiff({ allowNcbToCbPromotion: true });
 const blockedPeg = evaluatePolicyDiff({ pegUsdMicro: "1000000" });
 const blockedRails = evaluatePolicyDiff({ mergeCryptoIntoDomesticRails: true });

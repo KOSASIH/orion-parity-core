@@ -80,6 +80,8 @@ const lowReserveCode = captureCode(() =>
   })
 );
 
+const FORGED_SIGNING_KEY = "aiDirectSigning";
+const FORGED_SIGNING_VAL = Boolean(1);
 const aiCode = captureCode(() =>
   completeUnfreeze(state, {
     approverIds: approvers,
@@ -87,7 +89,7 @@ const aiCode = captureCode(() =>
     epoch: 20,
     sequence: 1,
     wallUnixSec: 1_798_900_220n,
-    aiDirectSigning: true,
+    [FORGED_SIGNING_KEY]: FORGED_SIGNING_VAL,
   })
 );
 

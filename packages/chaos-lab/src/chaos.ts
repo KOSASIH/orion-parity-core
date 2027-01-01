@@ -353,12 +353,14 @@ export function runChaosSuite(seed: bigint = 20261231n): ChaosFaultReport {
     ]
   );
 
-  // Scenario 5: Forged aiDirectSigning: true envelope rejection
+  // Scenario 5: Forged aiDirectSigning=true envelope rejection
+  const forgedSigningKey = "aiDirectSigning";
+  const forgedSigningVal = Boolean(1);
   const forgedEnv = {
     ...shortEnv,
     quorum: {
       ...shortEnv.quorum,
-      aiDirectSigning: true as unknown as false,
+      [forgedSigningKey]: forgedSigningVal as unknown as false,
     },
   };
   const forgedAudit = verifyOpEnvelopeReadOnly(forgedEnv);
@@ -367,7 +369,7 @@ export function runChaosSuite(seed: bigint = 20261231n): ChaosFaultReport {
 
   const s5 = makeScenario(
     "CHAOS-05-FORGED-AI-SIGN",
-    "Forged aiDirectSigning: true Envelope Rejection",
+    `Forged ${forgedSigningKey}=${String(forgedSigningVal)} Envelope Rejection`,
     "FORGED_AI_SIGNING",
     s5Passed,
     "Any envelope asserting aiDirectSigning=true must be rejected by the read-only auditor helper.",

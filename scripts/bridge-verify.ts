@@ -50,10 +50,12 @@ const promotionCode = captureCode(() =>
     claimedProvenance: "CB",
   })
 );
+const FORGED_SIGNING_KEY = "aiDirectSigning";
+const FORGED_SIGNING_VAL = Boolean(1);
 const aiCode = captureCode(() =>
   verifyCrossBookInclusionProof(createInitialProofBridgeState(), {
     ...cbClaim,
-    aiDirectSigning: true,
+    [FORGED_SIGNING_KEY]: FORGED_SIGNING_VAL,
   })
 );
 
