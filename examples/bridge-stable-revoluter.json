@@ -1,0 +1,25 @@
+{
+  "schema": "op-ecosystem-fixture/11.0",
+  "mode": "SIMULATION / SANDBOX",
+  "provenance": "SANDBOX_DETERMINISTIC",
+  "profile": "stable-revoluter",
+  "aiDirectSigning": false,
+  "minReserveBps": "10000",
+  "fxUsdIdr": "16000",
+  "snapshots": [
+    {
+      "id": "psr-001",
+      "reserveCoverageBps": "10000",
+      "railFormat": "BI-FAST",
+      "cryptoLedgerDecoupled": true,
+      "expectedGateState": "OPEN"
+    },
+    {
+      "id": "psr-002",
+      "reserveCoverageBps": "9999",
+      "railFormat": "QRIS",
+      "cryptoLedgerDecoupled": true,
+      "expectedGateState": "CIRCUIT_BREAKER_OPEN"
+    }
+  ]
+}
