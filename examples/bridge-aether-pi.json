@@ -1,0 +1,38 @@
+{
+  "schema": "op-ecosystem-fixture/11.0",
+  "mode": "SIMULATION / SANDBOX",
+  "provenance": "SANDBOX_DETERMINISTIC",
+  "profile": "aether-pi",
+  "aiDirectSigning": false,
+  "pegUsdMicro": "314159000000",
+  "fxUsdIdr": "16000",
+  "entries": [
+    {
+      "id": "aep-001",
+      "sourceToken": "sPI",
+      "targetToken": "sPI",
+      "amountMicroPi": "500000",
+      "crossedExternalExchange": false,
+      "expectedClass": "CB",
+      "expectedVerdict": "ALLOW_INTERNAL_CB"
+    },
+    {
+      "id": "aep-002",
+      "sourceToken": "mPI",
+      "targetToken": "mPI",
+      "amountMicroPi": "2000000",
+      "crossedExternalExchange": true,
+      "expectedClass": "NCB",
+      "expectedVerdict": "ROUTE_MARKET_NCB"
+    },
+    {
+      "id": "aep-003",
+      "sourceToken": "mPI",
+      "targetToken": "sPI",
+      "amountMicroPi": "1",
+      "crossedExternalExchange": true,
+      "expectedVerdict": "REJECT_PROMOTION_ATTEMPT",
+      "expectedError": "ERR_DIODE_IRREVERSIBLE_PROMOTION"
+    }
+  ]
+}
