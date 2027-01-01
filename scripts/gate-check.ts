@@ -85,6 +85,9 @@ const mathPackageDirs = [
   "packages/dtn-sync-relay/src",
   "packages/epoch-clock-guard/src",
   "packages/replica-merge/src",
+  "packages/proof-bridge/src",
+  "packages/freeze-governor/src",
+  "packages/cold-archive-scrub/src",
 ];
 
 const mathPackageSources = [

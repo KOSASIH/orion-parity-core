@@ -1,4 +1,4 @@
-name: ORION-PARITY CI (V16.0)
+name: ORION-PARITY CI (V17.0)
 
 on:
   push:
@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   verify:
-    name: Typecheck, V1-V16 Tests, CLI Suites, PQ Migrate, Zero-Trust, WASM Kernel, Stream Verifier, Policy Lock, DTN Relay & Replica Merge
+    name: Typecheck, V1-V17 Tests, CLI Suites, DTN Relay, Replica Merge, Proof Bridge, Freeze Governor & Cold Archive Scrub
     runs-on: ubuntu-latest
 
     steps:
@@ -35,7 +35,7 @@ jobs:
       - name: Strict TypeScript typecheck
         run: pnpm run typecheck
 
-      - name: Run V1.0 through V16.0 invariant & property tests
+      - name: Run V1.0 through V17.0 invariant & property tests
         run: pnpm run test
 
       - name: Validate op-envelope/1.0 JSON Schema compliance
@@ -127,6 +127,15 @@ jobs:
 
       - name: Verify V16.0 Multi-Site Replica Merge Verifier (op-replica-merge/16.0)
         run: pnpm run replica:merge
+
+      - name: Verify V17.0 Cross-Book Inclusion Proof Bridge (op-proof-bridge/17.0)
+        run: pnpm run bridge:verify
+
+      - name: Verify V17.0 Timelocked Quorum Freeze Governor
+        run: pnpm run freeze:check
+
+      - name: Scrub V17.0 Long-Horizon Cold Archive (op-cold-archive/17.0)
+        run: pnpm run archive:scrub
 
       - name: Run CLI simulation smoke check
         run: pnpm run sandbox:simulate -- --amount-micro-pi=1000000 --transition=CB_TO_NCB --currency=IDR

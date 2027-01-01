@@ -2,8 +2,8 @@
  * @license Apache-2.0
  * Copyright 2026 KOSASIH (kosasihg88@gmail.com) — Kuningan, West Java, Indonesia
  *
- * ORION-PARITY Command Center V16.0 — Sovereign Dual-Clearing Substrate (SDCS-Ω)
- * Connects all V1.0–V16.0 pure-TypeScript packages into one unified web app.
+ * ORION-PARITY Command Center V17.0 — Sovereign Dual-Clearing Substrate (SDCS-Ω)
+ * Connects all V1.0–V17.0 pure-TypeScript packages into one unified web app.
  */
 
 import { useEffect, useMemo, useState } from "react";
@@ -50,12 +50,12 @@ import {
 import { executeTranscriptReplay } from "../packages/transcript-replay/src/index.ts";
 import { COPY } from "./i18n.ts";
 import {
-  createDefaultPersistedStateV16,
-  exportV15RollbackSnapshot,
+  createDefaultPersistedStateV17,
+  exportV16RollbackSnapshot,
   hydrateDiodeToken,
-  loadPersistedStateV16,
-  type PersistedOrionStateV16,
-  savePersistedStateV16,
+  loadPersistedStateV17,
+  type PersistedOrionStateV17,
+  savePersistedStateV17,
   serializeDiodeToken,
   type StoredFederationLeg,
   type StoredPilotConfig,
@@ -110,6 +110,9 @@ import { PolicyLockWorkbench } from "./components/PolicyLockWorkbench.tsx";
 import { DtnSyncRelayWorkbench } from "./components/DtnSyncRelayWorkbench.tsx";
 import { EpochClockGuardWorkbench } from "./components/EpochClockGuardWorkbench.tsx";
 import { ReplicaMergeWorkbench } from "./components/ReplicaMergeWorkbench.tsx";
+import { ProofBridgeWorkbench } from "./components/ProofBridgeWorkbench.tsx";
+import { FreezeGovernorWorkbench } from "./components/FreezeGovernorWorkbench.tsx";
+import { ColdArchiveScrubWorkbench } from "./components/ColdArchiveScrubWorkbench.tsx";
 import { ProvenanceBadge } from "./components/ProvenanceBadge.tsx";
 
 const NAV_DOMAINS: ReadonlyArray<{ readonly indices: readonly number[] }> = [
@@ -117,12 +120,12 @@ const NAV_DOMAINS: ReadonlyArray<{ readonly indices: readonly number[] }> = [
   { indices: [6, 7, 8, 15, 16, 21, 22, 23] },
   { indices: [9, 10, 11, 12, 13, 14, 17, 18, 19] },
   { indices: [20, 24, 25, 26, 27, 28, 29] },
-  { indices: [30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47] },
+  { indices: [30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50] },
 ];
 
 export default function App() {
-  const [state, setState] = useState<PersistedOrionStateV16>(() =>
-    loadPersistedStateV16()
+  const [state, setState] = useState<PersistedOrionStateV17>(() =>
+    loadPersistedStateV17()
   );
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [openDomains, setOpenDomains] = useState<Record<number, boolean>>({
@@ -134,7 +137,7 @@ export default function App() {
   });
 
   useEffect(() => {
-    savePersistedStateV16(state);
+    savePersistedStateV17(state);
   }, [state]);
 
   const copy = COPY[state.language];
@@ -281,12 +284,12 @@ export default function App() {
   const handleExportRollbackSnapshot = () => {
     const json =
       state.priorSnapshotJson ??
-      JSON.stringify(exportV15RollbackSnapshot(state), null, 2);
+      JSON.stringify(exportV16RollbackSnapshot(state), null, 2);
     const blob = new Blob([json], { type: "application/json;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `orion-parity-rollback-from-v16.json`;
+    a.download = `orion-parity-rollback-from-v17.json`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -294,7 +297,7 @@ export default function App() {
   // Mutating handlers (ALL guarded internally when auditorMode is true)
   const handleResetSandbox = () => {
     if (state.auditorMode) return;
-    const fresh = createDefaultPersistedStateV16();
+    const fresh = createDefaultPersistedStateV17();
     setState({
       ...fresh,
       language: state.language,
@@ -517,7 +520,7 @@ export default function App() {
   };
 
   const handleUpdateHealerSignals = (
-    healerSignals: PersistedOrionStateV16["healerSignals"]
+    healerSignals: PersistedOrionStateV17["healerSignals"]
   ) => {
     if (state.auditorMode) return;
     setState((prev) => ({ ...prev, healerSignals }));
@@ -655,6 +658,23 @@ export default function App() {
       replicaSiteAReserveBps: next.siteAReserveBps,
       replicaSiteBReserveBps: next.siteBReserveBps,
       replicaSiteBTainted: next.siteBTainted,
+    }));
+  };
+
+  const handleToggleBridgeReplay = (bridgeReplayAttempted: boolean) => {
+    if (state.auditorMode) return;
+    setState((prev) => ({ ...prev, bridgeReplayAttempted }));
+  };
+
+  const handleUpdateFreezeConfig = (next: {
+    readonly timelockDurationEpochs: number;
+    readonly reserveBps: string;
+  }) => {
+    if (state.auditorMode) return;
+    setState((prev) => ({
+      ...prev,
+      freezeTimelockDurationEpochs: next.timelockDurationEpochs,
+      freezeReserveBps: next.reserveBps,
     }));
   };
 
@@ -1445,6 +1465,30 @@ export default function App() {
                   siteBReserveBps={state.replicaSiteBReserveBps}
                   siteBTainted={state.replicaSiteBTainted}
                   onUpdateReplicas={handleUpdateReplicas}
+                />
+              )}
+              {state.activeTab === 48 && (
+                <ProofBridgeWorkbench
+                  language={state.language}
+                  auditorMode={state.auditorMode}
+                  replayAttempted={state.bridgeReplayAttempted}
+                  onToggleReplay={handleToggleBridgeReplay}
+                  downloadLabel={copy.downloadJson}
+                />
+              )}
+              {state.activeTab === 49 && (
+                <FreezeGovernorWorkbench
+                  language={state.language}
+                  auditorMode={state.auditorMode}
+                  timelockDurationEpochs={state.freezeTimelockDurationEpochs}
+                  reserveBps={state.freezeReserveBps}
+                  onUpdateConfig={handleUpdateFreezeConfig}
+                />
+              )}
+              {state.activeTab === 50 && (
+                <ColdArchiveScrubWorkbench
+                  language={state.language}
+                  downloadLabel={copy.downloadJson}
                 />
               )}
             </div>

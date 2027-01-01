@@ -33,6 +33,7 @@ export interface UiCopy {
   readonly navTitleV13: string;
   readonly navTitleV15: string;
   readonly navTitleV16: string;
+  readonly navTitleV17: string;
   readonly domainTitles: readonly string[];
   readonly footerNote: string;
   readonly summaryAmountLabel: string;
@@ -53,12 +54,12 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "Illustrative simulation only. Code does not force external exchanges or central banks to honor PEG_USD_MICRO. Fiat payout envelopes are blocked whenever reserve coverage is below 10,000 bps (100.00%).",
     auditorBanner:
       "AUDITOR read-only mode is active. All state-mutating controls are disabled in both UI and event handlers.",
-    brandSubtitle: "SDCS-Ω Substrate · V16.0",
+    brandSubtitle: "SDCS-Ω Substrate · V17.0",
     roleOperator: "Operator",
     roleAuditor: "Auditor",
     resetSandbox: "Reset",
     rollbackSnapshot: "Export Rollback JSON",
-    migratedNotice: "Migrated losslessly to v16",
+    migratedNotice: "Migrated losslessly to v17",
     navSections: [
       "01. ZK-MLN Lineage",
       "02. Parity Diode",
@@ -108,6 +109,9 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "46. DTN Offline Sync Relay",
       "47. Epoch Clock Guard",
       "48. Replica Merge Verifier",
+      "49. Cross-Book Proof Bridge",
+      "50. Timelocked Freeze Governor",
+      "51. Cold Archive Scrubber",
     ],
     navTitleV1: "Core Layers (V1.0)",
     navTitleV2: "Verification Suite (V2.0)",
@@ -124,6 +128,7 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
     navTitleV13: "PQ, Replay & Zero-Trust (V13.0)",
     navTitleV15: "Kernel, Stream & Policy (V15.0)",
     navTitleV16: "DTN, Clock & Merge (V16.0)",
+    navTitleV17: "Bridge, Freeze & Archive (V17.0)",
     domainTitles: [
       "Core Clearing & Ledger",
       "Verification & Solvency",
@@ -188,6 +193,9 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "Delay-Tolerant Offline Sync Relay (op-dtn-bundle/16.0)",
       "Monotonic Epoch Clock Guard",
       "Multi-Site Replica Merge Verifier",
+      "Cross-Book Inclusion Proof Bridge",
+      "Timelocked Quorum Freeze Governor (3-of-5)",
+      "Long-Horizon Cold Archive Scrubber (op-cold-archive/17.0)",
     ],
     layerDescs: [
       "Constructs domain-separated SHA-256 Merkle trees separating CB and NCB origin classes while blinding raw user identifiers.",
@@ -238,6 +246,9 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "Pack and verify store-and-forward offline epoch sync bundles with SHA-256 parent chaining, testing duplicate replay nonce, orphan parent, checksum corruption, and AI signing rejections.",
       "Evaluate pure integer BigInt Hybrid Logical Clock (HLC) events and test deterministic ERR_CLOCK_ROLLBACK_DETECTED and ERR_STALE_EPOCH_REJECTED enforcement.",
       "Merge two disconnected site snapshots using a commutative, idempotent join-semilattice confirming NCB taint and CIRCUIT_BREAKER_OPEN (< 10,000 bps) always dominate regardless of merge order.",
+      "Verify Merkle inclusion proofs and nullifier uniqueness across CB and NCB books and community adapter fixtures, confirming immediate rejection of replayed nullifiers and supply mismatches.",
+      "Trigger protective emergency freezes, advance monotonic epochs, and verify deterministic ERR_TIMELOCK_NOT_ELAPSED and < 10,000 bps reserve blocks on premature unfreeze attempts.",
+      "Scrub multi-version archive bundles (1.0–17.0) offline, simulate a single flipped character in an archived epoch, and export a digest-verified op-cold-archive/17.0 scrub report JSON.",
     ],
   },
   ID: {
@@ -246,12 +257,12 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "Hanya simulasi ilustratif. Kode ini tidak memaksa bursa eksternal atau bank sentral mengakui PEG_USD_MICRO. Amplop pembayaran fiat diblokir jika cakupan cadangan di bawah 10.000 bps (100,00%).",
     auditorBanner:
       "Mode baca-saja AUDITOR aktif. Seluruh kontrol pengubah status dinonaktifkan pada antarmuka maupun event handler.",
-    brandSubtitle: "Substrat SDCS-Ω · V16.0",
+    brandSubtitle: "Substrat SDCS-Ω · V17.0",
     roleOperator: "Operator",
     roleAuditor: "Auditor",
     resetSandbox: "Atur Ulang",
     rollbackSnapshot: "Ekspor JSON Rollback",
-    migratedNotice: "Dimigrasikan ke v16",
+    migratedNotice: "Dimigrasikan ke v17",
     navSections: [
       "01. Silsilah ZK-MLN",
       "02. Dioda Paritas",
@@ -301,6 +312,9 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "46. Relay Sinkronisasi DTN",
       "47. Penjaga Jam Epoch",
       "48. Verifier Gabung Replika",
+      "49. Jembatan Bukti Lintas Buku",
+      "50. Gubernur Freeze Timelock",
+      "51. Scrubber Arsip Dingin",
     ],
     navTitleV1: "Lapisan Inti (V1.0)",
     navTitleV2: "Rangkaian Verifikasi (V2.0)",
@@ -317,6 +331,7 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
     navTitleV13: "PQ, Replay & Zero-Trust (V13.0)",
     navTitleV15: "Kernel, Stream & Kebijakan (V15.0)",
     navTitleV16: "DTN, Jam & Replika (V16.0)",
+    navTitleV17: "Jembatan, Freeze & Arsip (V17.0)",
     domainTitles: [
       "Kliring Inti & Buku Besar",
       "Verifikasi & Solvensi",
@@ -381,6 +396,9 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "Relay Sinkronisasi Luring DTN (op-dtn-bundle/16.0)",
       "Penjaga Jam Epoch Monotonik",
       "Verifier Penggabungan Replika Multi-Situs",
+      "Jembatan Bukti Inklusi Lintas Buku",
+      "Gubernur Freeze Kuorum Timelock (3-dari-5)",
+      "Scrubber Arsip Dingin Jangka Panjang (op-cold-archive/17.0)",
     ],
     layerDescs: [
       "Membangun pohon Merkle SHA-256 terpisah-domain yang membedakan asal CB dan NCB tanpa mengekspos identitas asli pengguna.",
@@ -431,6 +449,9 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "Kemas dan verifikasi bundel sinkronisasi epoch luring store-and-forward dengan rantai induk SHA-256, uji penolakan replay nonce duplikat, induk yatim, korupsi checksum, dan AI signing.",
       "Evaluasi event Hybrid Logical Clock (HLC) BigInt integer murni serta uji pemblokiran deterministik ERR_CLOCK_ROLLBACK_DETECTED dan ERR_STALE_EPOCH_REJECTED.",
       "Gabungkan dua snapshot situs terputus memakai join-semilattice komutatif dan idempoten untuk memastikan taint NCB serta CIRCUIT_BREAKER_OPEN (< 10.000 bps) selalu mendominasi tanpa memedulikan urutan penggabungan.",
+      "Verifikasi bukti inklusi Merkle dan keunikan nullifier lintas buku CB dan NCB serta adapter komunitas, memastikan penolakan instan replay nullifier dan selisih pasokan.",
+      "Picu pembekuan darurat protektif, majukan epoch monotonik, dan uji pemblokiran deterministik ERR_TIMELOCK_NOT_ELAPSED serta cadangan < 10.000 bps saat percobaan pencairan dini.",
+      "Pindai bundel arsip multi-versi (1.0–17.0) secara luring, simulasikan perubahan satu karakter pada epoch lama, dan ekspor laporan scrub op-cold-archive/17.0 terverifikasi digest.",
     ],
   },
 };

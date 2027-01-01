@@ -1,0 +1,13 @@
+{
+  "name": "@orion-parity/proof-bridge",
+  "version": "17.0.0",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@orion-parity/shared": "workspace:*",
+    "@orion-parity/zk-lineage": "workspace:*"
+  }
+}

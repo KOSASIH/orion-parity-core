@@ -1,7 +1,7 @@
 {
   "name": "orion-parity-core",
   "private": true,
-  "version": "16.0.0",
+  "version": "17.0.0",
   "license": "Apache-2.0",
   "author": "KOSASIH (kosasihg88@gmail.com) — Kuningan, West Java, Indonesia",
   "type": "module",
@@ -15,7 +15,7 @@
     "clean": "rm -rf dist web/dist server.js",
     "lint": "tsc --noEmit",
     "typecheck": "tsc -p tsconfig.monorepo.json --noEmit && tsc --noEmit",
-    "test": "tsx --test tests/invariants.test.ts tests/v2-invariants.test.ts tests/v3-invariants.test.ts tests/v4-invariants.test.ts tests/v5-invariants.test.ts tests/v6-invariants.test.ts tests/v7-invariants.test.ts tests/v8-invariants.test.ts tests/v9-invariants.test.ts tests/v10-invariants.test.ts tests/v11-invariants.test.ts tests/v12-invariants.test.ts tests/v13-invariants.test.ts tests/v15-invariants.test.ts tests/v16-invariants.test.ts",
+    "test": "tsx --test tests/invariants.test.ts tests/v2-invariants.test.ts tests/v3-invariants.test.ts tests/v4-invariants.test.ts tests/v5-invariants.test.ts tests/v6-invariants.test.ts tests/v7-invariants.test.ts tests/v8-invariants.test.ts tests/v9-invariants.test.ts tests/v10-invariants.test.ts tests/v11-invariants.test.ts tests/v12-invariants.test.ts tests/v13-invariants.test.ts tests/v15-invariants.test.ts tests/v16-invariants.test.ts tests/v17-invariants.test.ts",
     "validate:schema": "tsx scripts/validate-schema.ts",
     "sdk:verify": "tsx scripts/sdk-verify.ts",
     "gate:check": "tsx scripts/gate-check.ts",
@@ -46,6 +46,9 @@
     "policy:lock": "tsx scripts/policy-lock.ts",
     "dtn:pack": "tsx scripts/dtn-pack.ts",
     "replica:merge": "tsx scripts/replica-merge.ts",
+    "bridge:verify": "tsx scripts/bridge-verify.ts",
+    "freeze:check": "tsx scripts/freeze-check.ts",
+    "archive:scrub": "tsx scripts/archive-scrub.ts",
     "sandbox:simulate": "tsx scripts/simulate.ts",
     "web:dev": "vite --config web/vite.config.ts --port=3000 --host=0.0.0.0",
     "web:build": "vite build --config web/vite.config.ts"

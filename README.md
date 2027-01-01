@@ -66,7 +66,10 @@ Sovereign Dual-Clearing Substrate (**SDCS-Ω / ORION-PARITY**) — deterministic
 | `packages/dtn-sync-relay` | V16.0 DTN | Delay-tolerant store-and-forward sync bundle builder & verifier (`op-dtn-bundle/16.0`) rejecting replay nonces, orphans, checksum tampering, and AI signing |
 | `packages/epoch-clock-guard` | V16.0 Clock | Pure `BigInt` Hybrid Logical Clock (HLC) & monotonic epoch sequence guard rejecting wall-clock rollbacks and stale epochs |
 | `packages/replica-merge` | V16.0 Merge | Commutative, idempotent join-semilattice merger (`op-replica-merge/16.0`) with `NCB`/`CIRCUIT_BREAKER_OPEN` dominance and `3-of-5` conflict quorum |
-| `web/` & `src/` | UI (V16.0) | Responsive React + TypeScript + Tailwind CSS app with 5 collapsible domains, 48 views, provenance badges, `EN/ID`, `USD/IDR` live/fallback FX toggle, `AUDITOR` lock, and lossless `v1`–`v15` → `v16` migration |
+| `packages/proof-bridge` | V17.0 Bridge | Cross-book Merkle inclusion proof & nullifier uniqueness verifier (`op-proof-bridge/17.0`) rejecting replays, supply mismatches, promotion, and AI signing |
+| `packages/freeze-governor` | V17.0 Freeze | Timelocked quorum emergency pause state machine (`RUNNING -> FROZEN_EMERGENCY -> TIMELOCK_COOLDOWN -> RUNNING`) enforcing `3-of-5`, epoch timelock, and `10_000n` bps |
+| `packages/cold-archive-scrub` | V17.0 Archive | Long-horizon multi-epoch scrubber (`op-cold-archive/17.0`) across schemas `1.0`–`17.0` detecting bit-rot, broken parent links, dropped taint, and AI signing |
+| `web/` & `src/` | UI (V17.0) | Responsive React + TypeScript + Tailwind CSS app with 5 collapsible domains, 51 views, provenance badges, `EN/ID`, `USD/IDR` live/fallback FX toggle, `AUDITOR` lock, and lossless `v1`–`v16` → `v17` migration |
 
 ## Commands
 
@@ -108,6 +111,9 @@ pnpm run stream:verify
 pnpm run policy:lock
 pnpm run dtn:pack
 pnpm run replica:merge
+pnpm run bridge:verify
+pnpm run freeze:check
+pnpm run archive:scrub
 pnpm run sandbox:simulate -- --amount-micro-pi=1000000 --transition=CB_TO_NCB --currency=IDR
 pnpm run web:build
 ```
