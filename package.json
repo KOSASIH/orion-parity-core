@@ -41,6 +41,8 @@
     "catalog:check": "tsx scripts/catalog-check.ts",
     "pq:migrate": "tsx scripts/pq-migrate.ts",
     "audit:zerotrust": "tsx scripts/audit-zerotrust.ts",
+    "capsule:build": "tsx scripts/capsule-build.ts",
+    "matrix:verify": "tsx scripts/matrix-verify.ts",
     "kernel:parity": "tsx scripts/kernel-parity.ts",
     "stream:verify": "tsx scripts/stream-verify.ts",
     "policy:lock": "tsx scripts/policy-lock.ts",
