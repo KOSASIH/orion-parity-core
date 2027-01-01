@@ -1,5 +1,7 @@
 # KOSASIH/orion-parity-core
 
+[![ORION-PARITY CI (V17.0)](https://github.com/KOSASIH/orion-parity-core/actions/workflows/ci.yml/badge.svg)](https://github.com/KOSASIH/orion-parity-core/actions/workflows/ci.yml)
+
 Sovereign Dual-Clearing Substrate (**SDCS-Ω / ORION-PARITY**) — deterministic TypeScript simulation monorepo and interactive web command center for exploring Pi Network Dual Value System architecture.
 
 > **SIMULATION / SANDBOX NOTICE:** `EXECUTION_MODE = "SIMULATION / SANDBOX"` and `AI_DIRECT_SIGNING = false`. This repository does not force external exchanges, payment processors, or central banks to honor `PEG_USD_MICRO`, and blocks all fiat payout envelopes whenever verified reserve coverage drops below `MIN_RESERVE_BPS` (`10_000n` = `100.00%`).
