@@ -1,0 +1,36 @@
+{
+  "name": "@orion-parity/diode-verifier",
+  "version": "0.1.0",
+  "description": "Zero-dependency BigInt diode verifier enforcing irreversible CB -> NCB provenance and 10,000 bps reserve gating under SIMULATION / SANDBOX.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "node --test dist/index.test.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com",
+    "directory": "packages/diode-verifier"
+  },
+  "author": "KOSASIH <kosasihg88@gmail.com>"
+}
