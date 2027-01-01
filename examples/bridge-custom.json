@@ -1,0 +1,29 @@
+{
+  "schema": "op-ecosystem-fixture/11.0",
+  "mode": "SIMULATION / SANDBOX",
+  "provenance": "SANDBOX_DETERMINISTIC",
+  "profile": "custom",
+  "aiDirectSigning": false,
+  "fieldMap": {
+    "amountField": "qtyMicro",
+    "originField": "lineageOrigin",
+    "exchangeHopField": "touchedOrderBook"
+  },
+  "records": [
+    {
+      "id": "cst-001",
+      "qtyMicro": "1",
+      "lineageOrigin": "INTERNAL_CONTRIBUTION",
+      "touchedOrderBook": false,
+      "expectedClass": "CB",
+      "expectedUsdMicroAtPeg": "314159"
+    },
+    {
+      "id": "cst-002",
+      "qtyMicro": "750000",
+      "lineageOrigin": "EXTERNAL_DEPOSIT",
+      "touchedOrderBook": true,
+      "expectedClass": "NCB"
+    }
+  ]
+}
