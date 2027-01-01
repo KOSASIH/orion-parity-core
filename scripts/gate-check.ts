@@ -82,6 +82,9 @@ const mathPackageDirs = [
   "packages/wasm-kernel-adapter/src",
   "packages/stream-verifier/src",
   "packages/policy-lock/src",
+  "packages/dtn-sync-relay/src",
+  "packages/epoch-clock-guard/src",
+  "packages/replica-merge/src",
 ];
 
 const mathPackageSources = [

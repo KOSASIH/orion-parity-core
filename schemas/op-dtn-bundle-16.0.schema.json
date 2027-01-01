@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://orion-parity.org/schemas/op-dtn-bundle-16.0.schema.json",
+  "title": "ORION-PARITY Delay-Tolerant Offline Sync Bundle (op-dtn-bundle/16.0)",
+  "description": "Store-and-forward offline epoch sync bundle containing CB/NCB roots, taint latch, reserve coverage, pure integer HLC timestamps, SHA-256 parent link, replay nonce, and AI_DIRECT_SIGNING locked to false.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "mode",
+    "aiDirectSigning",
+    "bundleId",
+    "epoch",
+    "sequence",
+    "parentBundleDigestSha256",
+    "replayNonce",
+    "cbStateRootSha256",
+    "ncbStateRootSha256",
+    "cbDeltaMicroPi",
+    "ncbDeltaMicroPi",
+    "taintedExchangeLatched",
+    "reserveCoverageBps",
+    "hlcWallUnixSec",
+    "hlcLogical",
+    "domesticRailsDecoupled",
+    "contentDigestSha256"
+  ],
+  "properties": {
+    "schema": { "const": "op-dtn-bundle/16.0" },
+    "mode": { "const": "SIMULATION / SANDBOX" },
+    "aiDirectSigning": { "const": false },
+    "bundleId": { "type": "string", "minLength": 1 },
+    "epoch": { "type": "integer", "minimum": 1 },
+    "sequence": { "type": "integer", "minimum": 1 },
+    "parentBundleDigestSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "replayNonce": { "type": "string", "minLength": 4 },
+    "cbStateRootSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "ncbStateRootSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "cbDeltaMicroPi": { "type": "string", "pattern": "^(0|[1-9][0-9]*)$" },
+    "ncbDeltaMicroPi": { "type": "string", "pattern": "^(0|[1-9][0-9]*)$" },
+    "taintedExchangeLatched": { "type": "boolean" },
+    "reserveCoverageBps": { "type": "string", "pattern": "^(0|[1-9][0-9]*)$" },
+    "hlcWallUnixSec": { "type": "string", "pattern": "^(0|[1-9][0-9]*)$" },
+    "hlcLogical": { "type": "integer", "minimum": 0 },
+    "domesticRailsDecoupled": {
+      "type": "array",
+      "minItems": 2,
+      "items": { "enum": ["BI-FAST", "QRIS"] }
+    },
+    "contentDigestSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+  }
+}

@@ -63,7 +63,10 @@ Sovereign Dual-Clearing Substrate (**SDCS-Ω / ORION-PARITY**) — deterministic
 | `packages/wasm-kernel-adapter` | V15.0 Kernel | SHA-256 pinned, zero-float integer WebAssembly kernel (`i64`/`i32`) verified bit-for-bit against TypeScript `BigInt` (`parity-diode`, `PEG_USD_MICRO`, `MIN_RESERVE_BPS`) |
 | `packages/stream-verifier` | V15.0 Stream | Bounded-memory NDJSON / `op-capsule/14.0` / WAL chunked stream auditor (`op-stream-audit/15.0`) aborting on exact offending line and chunk |
 | `packages/policy-lock` | V15.0 Policy | Immutable invariant guard blocking lowered `MIN_RESERVE_BPS`, altered `PEG_USD_MICRO`, AI signing, `NCB -> CB` promotion, and `BI-FAST` / `QRIS` mixing |
-| `web/` & `src/` | UI (V15.0) | Responsive React + TypeScript + Tailwind CSS app with 5 collapsible domains, 45 views, provenance badges, `EN/ID`, `USD/IDR` live/fallback FX toggle, `AUDITOR` lock, and lossless `v1`–`v14` → `v15` migration |
+| `packages/dtn-sync-relay` | V16.0 DTN | Delay-tolerant store-and-forward sync bundle builder & verifier (`op-dtn-bundle/16.0`) rejecting replay nonces, orphans, checksum tampering, and AI signing |
+| `packages/epoch-clock-guard` | V16.0 Clock | Pure `BigInt` Hybrid Logical Clock (HLC) & monotonic epoch sequence guard rejecting wall-clock rollbacks and stale epochs |
+| `packages/replica-merge` | V16.0 Merge | Commutative, idempotent join-semilattice merger (`op-replica-merge/16.0`) with `NCB`/`CIRCUIT_BREAKER_OPEN` dominance and `3-of-5` conflict quorum |
+| `web/` & `src/` | UI (V16.0) | Responsive React + TypeScript + Tailwind CSS app with 5 collapsible domains, 48 views, provenance badges, `EN/ID`, `USD/IDR` live/fallback FX toggle, `AUDITOR` lock, and lossless `v1`–`v15` → `v16` migration |
 
 ## Commands
 
@@ -103,6 +106,8 @@ pnpm run audit:zerotrust
 pnpm run kernel:parity
 pnpm run stream:verify
 pnpm run policy:lock
+pnpm run dtn:pack
+pnpm run replica:merge
 pnpm run sandbox:simulate -- --amount-micro-pi=1000000 --transition=CB_TO_NCB --currency=IDR
 pnpm run web:build
 ```

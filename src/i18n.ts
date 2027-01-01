@@ -32,6 +32,7 @@ export interface UiCopy {
   readonly navTitleV12: string;
   readonly navTitleV13: string;
   readonly navTitleV15: string;
+  readonly navTitleV16: string;
   readonly domainTitles: readonly string[];
   readonly footerNote: string;
   readonly summaryAmountLabel: string;
@@ -52,12 +53,12 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "Illustrative simulation only. Code does not force external exchanges or central banks to honor PEG_USD_MICRO. Fiat payout envelopes are blocked whenever reserve coverage is below 10,000 bps (100.00%).",
     auditorBanner:
       "AUDITOR read-only mode is active. All state-mutating controls are disabled in both UI and event handlers.",
-    brandSubtitle: "SDCS-Ω Substrate · V15.0",
+    brandSubtitle: "SDCS-Ω Substrate · V16.0",
     roleOperator: "Operator",
     roleAuditor: "Auditor",
     resetSandbox: "Reset",
     rollbackSnapshot: "Export Rollback JSON",
-    migratedNotice: "Migrated losslessly to v15",
+    migratedNotice: "Migrated losslessly to v16",
     navSections: [
       "01. ZK-MLN Lineage",
       "02. Parity Diode",
@@ -104,6 +105,9 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "43. WASM Kernel Parity",
       "44. Stream Archive Verifier",
       "45. Immutable Policy Lock",
+      "46. DTN Offline Sync Relay",
+      "47. Epoch Clock Guard",
+      "48. Replica Merge Verifier",
     ],
     navTitleV1: "Core Layers (V1.0)",
     navTitleV2: "Verification Suite (V2.0)",
@@ -119,6 +123,7 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
     navTitleV12: "Passports, Catalog & Spec (V12.0)",
     navTitleV13: "PQ, Replay & Zero-Trust (V13.0)",
     navTitleV15: "Kernel, Stream & Policy (V15.0)",
+    navTitleV16: "DTN, Clock & Merge (V16.0)",
     domainTitles: [
       "Core Clearing & Ledger",
       "Verification & Solvency",
@@ -180,6 +185,9 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "Deterministic WASM Kernel Parity Lab",
       "Streaming Large-Archive Verifier (op-stream-audit/15.0)",
       "Immutable Policy Lock Console",
+      "Delay-Tolerant Offline Sync Relay (op-dtn-bundle/16.0)",
+      "Monotonic Epoch Clock Guard",
+      "Multi-Site Replica Merge Verifier",
     ],
     layerDescs: [
       "Constructs domain-separated SHA-256 Merkle trees separating CB and NCB origin classes while blinding raw user identifiers.",
@@ -227,6 +235,9 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "Execute identical CB/NCB and integer BigInt test vectors across the SHA-256 pinned WebAssembly kernel and reference TypeScript engine, inspecting module digest and zero-float opcode scan results.",
       "Stream NDJSON, op-capsule/14.0-shaped archives, or WAL logs chunk by chunk with bounded carry memory, tracking running CB/NCB totals, taint count, and exact abort line numbers on any invariant fault.",
       "Test proposed policy diffs (such as lowering MIN_RESERVE_BPS to 9,999 bps, enabling automated AI signing, allowing NCB-to-CB promotion, or merging BI-FAST/QRIS rails) and inspect deterministic ERR_POLICY_LOCK_VIOLATION blocks.",
+      "Pack and verify store-and-forward offline epoch sync bundles with SHA-256 parent chaining, testing duplicate replay nonce, orphan parent, checksum corruption, and AI signing rejections.",
+      "Evaluate pure integer BigInt Hybrid Logical Clock (HLC) events and test deterministic ERR_CLOCK_ROLLBACK_DETECTED and ERR_STALE_EPOCH_REJECTED enforcement.",
+      "Merge two disconnected site snapshots using a commutative, idempotent join-semilattice confirming NCB taint and CIRCUIT_BREAKER_OPEN (< 10,000 bps) always dominate regardless of merge order.",
     ],
   },
   ID: {
@@ -235,12 +246,12 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "Hanya simulasi ilustratif. Kode ini tidak memaksa bursa eksternal atau bank sentral mengakui PEG_USD_MICRO. Amplop pembayaran fiat diblokir jika cakupan cadangan di bawah 10.000 bps (100,00%).",
     auditorBanner:
       "Mode baca-saja AUDITOR aktif. Seluruh kontrol pengubah status dinonaktifkan pada antarmuka maupun event handler.",
-    brandSubtitle: "Substrat SDCS-Ω · V15.0",
+    brandSubtitle: "Substrat SDCS-Ω · V16.0",
     roleOperator: "Operator",
     roleAuditor: "Auditor",
     resetSandbox: "Atur Ulang",
     rollbackSnapshot: "Ekspor JSON Rollback",
-    migratedNotice: "Dimigrasikan ke v15",
+    migratedNotice: "Dimigrasikan ke v16",
     navSections: [
       "01. Silsilah ZK-MLN",
       "02. Dioda Paritas",
@@ -287,6 +298,9 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "43. Paritas Kernel WASM",
       "44. Verifier Arsip Streaming",
       "45. Kunci Kebijakan Imutabel",
+      "46. Relay Sinkronisasi DTN",
+      "47. Penjaga Jam Epoch",
+      "48. Verifier Gabung Replika",
     ],
     navTitleV1: "Lapisan Inti (V1.0)",
     navTitleV2: "Rangkaian Verifikasi (V2.0)",
@@ -302,6 +316,7 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
     navTitleV12: "Paspor, Katalog & Spek (V12.0)",
     navTitleV13: "PQ, Replay & Zero-Trust (V13.0)",
     navTitleV15: "Kernel, Stream & Kebijakan (V15.0)",
+    navTitleV16: "DTN, Jam & Replika (V16.0)",
     domainTitles: [
       "Kliring Inti & Buku Besar",
       "Verifikasi & Solvensi",
@@ -363,6 +378,9 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "Lab Paritas Kernel WASM Deterministik",
       "Verifier Arsip Besar Streaming (op-stream-audit/15.0)",
       "Konsol Kunci Kebijakan Imutabel",
+      "Relay Sinkronisasi Luring DTN (op-dtn-bundle/16.0)",
+      "Penjaga Jam Epoch Monotonik",
+      "Verifier Penggabungan Replika Multi-Situs",
     ],
     layerDescs: [
       "Membangun pohon Merkle SHA-256 terpisah-domain yang membedakan asal CB dan NCB tanpa mengekspos identitas asli pengguna.",
@@ -410,6 +428,9 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "Jalankan vektor uji CB/NCB dan BigInt integer identik pada modul WebAssembly ber-pin SHA-256 dan mesin referensi TypeScript, lengkap dengan inspeksi digest modul dan hasil pindaian opcode nol-float.",
       "Alirkan log NDJSON, arsip op-capsule/14.0, atau log WAL per potongan dengan memori terbatas, pantau total CB/NCB berjalan, jumlah taint, dan nomor baris gagal tepat saat invarian dilanggar.",
       "Uji usulan diff kebijakan (seperti menurunkan MIN_RESERVE_BPS ke 9.999 bps, mengaktifkan penandatanganan AI otomatis, mengizinkan promosi NCB ke CB, atau mencampur rel BI-FAST/QRIS) dan tinjau pemblokiran ERR_POLICY_LOCK_VIOLATION deterministik.",
+      "Kemas dan verifikasi bundel sinkronisasi epoch luring store-and-forward dengan rantai induk SHA-256, uji penolakan replay nonce duplikat, induk yatim, korupsi checksum, dan AI signing.",
+      "Evaluasi event Hybrid Logical Clock (HLC) BigInt integer murni serta uji pemblokiran deterministik ERR_CLOCK_ROLLBACK_DETECTED dan ERR_STALE_EPOCH_REJECTED.",
+      "Gabungkan dua snapshot situs terputus memakai join-semilattice komutatif dan idempoten untuk memastikan taint NCB serta CIRCUIT_BREAKER_OPEN (< 10.000 bps) selalu mendominasi tanpa memedulikan urutan penggabungan.",
     ],
   },
 };

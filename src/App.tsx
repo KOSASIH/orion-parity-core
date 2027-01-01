@@ -2,8 +2,8 @@
  * @license Apache-2.0
  * Copyright 2026 KOSASIH (kosasihg88@gmail.com) — Kuningan, West Java, Indonesia
  *
- * ORION-PARITY Command Center V15.0 — Sovereign Dual-Clearing Substrate (SDCS-Ω)
- * Connects all V1.0–V15.0 pure-TypeScript packages into one unified web app.
+ * ORION-PARITY Command Center V16.0 — Sovereign Dual-Clearing Substrate (SDCS-Ω)
+ * Connects all V1.0–V16.0 pure-TypeScript packages into one unified web app.
  */
 
 import { useEffect, useMemo, useState } from "react";
@@ -50,12 +50,12 @@ import {
 import { executeTranscriptReplay } from "../packages/transcript-replay/src/index.ts";
 import { COPY } from "./i18n.ts";
 import {
-  createDefaultPersistedStateV15,
-  exportV13RollbackSnapshot,
+  createDefaultPersistedStateV16,
+  exportV15RollbackSnapshot,
   hydrateDiodeToken,
-  loadPersistedStateV15,
-  type PersistedOrionStateV15,
-  savePersistedStateV15,
+  loadPersistedStateV16,
+  type PersistedOrionStateV16,
+  savePersistedStateV16,
   serializeDiodeToken,
   type StoredFederationLeg,
   type StoredPilotConfig,
@@ -107,6 +107,9 @@ import { ZeroTrustAuditorWorkbench } from "./components/ZeroTrustAuditorWorkbenc
 import { WasmKernelParityWorkbench } from "./components/WasmKernelParityWorkbench.tsx";
 import { StreamVerifierWorkbench } from "./components/StreamVerifierWorkbench.tsx";
 import { PolicyLockWorkbench } from "./components/PolicyLockWorkbench.tsx";
+import { DtnSyncRelayWorkbench } from "./components/DtnSyncRelayWorkbench.tsx";
+import { EpochClockGuardWorkbench } from "./components/EpochClockGuardWorkbench.tsx";
+import { ReplicaMergeWorkbench } from "./components/ReplicaMergeWorkbench.tsx";
 import { ProvenanceBadge } from "./components/ProvenanceBadge.tsx";
 
 const NAV_DOMAINS: ReadonlyArray<{ readonly indices: readonly number[] }> = [
@@ -114,12 +117,12 @@ const NAV_DOMAINS: ReadonlyArray<{ readonly indices: readonly number[] }> = [
   { indices: [6, 7, 8, 15, 16, 21, 22, 23] },
   { indices: [9, 10, 11, 12, 13, 14, 17, 18, 19] },
   { indices: [20, 24, 25, 26, 27, 28, 29] },
-  { indices: [30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44] },
+  { indices: [30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47] },
 ];
 
 export default function App() {
-  const [state, setState] = useState<PersistedOrionStateV15>(() =>
-    loadPersistedStateV15()
+  const [state, setState] = useState<PersistedOrionStateV16>(() =>
+    loadPersistedStateV16()
   );
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [openDomains, setOpenDomains] = useState<Record<number, boolean>>({
@@ -131,7 +134,7 @@ export default function App() {
   });
 
   useEffect(() => {
-    savePersistedStateV15(state);
+    savePersistedStateV16(state);
   }, [state]);
 
   const copy = COPY[state.language];
@@ -278,12 +281,12 @@ export default function App() {
   const handleExportRollbackSnapshot = () => {
     const json =
       state.priorSnapshotJson ??
-      JSON.stringify(exportV13RollbackSnapshot(state), null, 2);
+      JSON.stringify(exportV15RollbackSnapshot(state), null, 2);
     const blob = new Blob([json], { type: "application/json;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `orion-parity-rollback-from-v15.json`;
+    a.download = `orion-parity-rollback-from-v16.json`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -291,7 +294,7 @@ export default function App() {
   // Mutating handlers (ALL guarded internally when auditorMode is true)
   const handleResetSandbox = () => {
     if (state.auditorMode) return;
-    const fresh = createDefaultPersistedStateV15();
+    const fresh = createDefaultPersistedStateV16();
     setState({
       ...fresh,
       language: state.language,
@@ -514,7 +517,7 @@ export default function App() {
   };
 
   const handleUpdateHealerSignals = (
-    healerSignals: PersistedOrionStateV15["healerSignals"]
+    healerSignals: PersistedOrionStateV16["healerSignals"]
   ) => {
     if (state.auditorMode) return;
     setState((prev) => ({ ...prev, healerSignals }));
@@ -633,6 +636,25 @@ export default function App() {
       policyDiffAiDirectSigning: next.aiDirectSigning,
       policyDiffAllowPromotion: next.allowPromotion,
       policyDiffMergeRails: next.mergeRails,
+    }));
+  };
+
+  const handleUpdateClockSkew = (clockMaxBackwardSkewSec: string) => {
+    if (state.auditorMode) return;
+    setState((prev) => ({ ...prev, clockMaxBackwardSkewSec }));
+  };
+
+  const handleUpdateReplicas = (next: {
+    readonly siteAReserveBps: string;
+    readonly siteBReserveBps: string;
+    readonly siteBTainted: boolean;
+  }) => {
+    if (state.auditorMode) return;
+    setState((prev) => ({
+      ...prev,
+      replicaSiteAReserveBps: next.siteAReserveBps,
+      replicaSiteBReserveBps: next.siteBReserveBps,
+      replicaSiteBTainted: next.siteBTainted,
     }));
   };
 
@@ -1399,6 +1421,30 @@ export default function App() {
                   mergeRails={state.policyDiffMergeRails}
                   onUpdateDiff={handleUpdatePolicyDiff}
                   downloadLabel={copy.downloadJson}
+                />
+              )}
+              {state.activeTab === 45 && (
+                <DtnSyncRelayWorkbench
+                  language={state.language}
+                  downloadLabel={copy.downloadJson}
+                />
+              )}
+              {state.activeTab === 46 && (
+                <EpochClockGuardWorkbench
+                  language={state.language}
+                  auditorMode={state.auditorMode}
+                  maxBackwardSkewSec={state.clockMaxBackwardSkewSec}
+                  onUpdateSkew={handleUpdateClockSkew}
+                />
+              )}
+              {state.activeTab === 47 && (
+                <ReplicaMergeWorkbench
+                  language={state.language}
+                  auditorMode={state.auditorMode}
+                  siteAReserveBps={state.replicaSiteAReserveBps}
+                  siteBReserveBps={state.replicaSiteBReserveBps}
+                  siteBTainted={state.replicaSiteBTainted}
+                  onUpdateReplicas={handleUpdateReplicas}
                 />
               )}
             </div>

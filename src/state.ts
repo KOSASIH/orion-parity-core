@@ -73,6 +73,7 @@ export const STORAGE_KEY_V12 = "orion-parity-state-v12" as const;
 export const STORAGE_KEY_V13 = "orion-parity-state-v13" as const;
 export const STORAGE_KEY_V14 = "orion-parity-state-v14" as const;
 export const STORAGE_KEY_V15 = "orion-parity-state-v15" as const;
+export const STORAGE_KEY_V16 = "orion-parity-state-v16" as const;
 
 export interface StoredLineageEvent {
   readonly eventId: string;
@@ -325,6 +326,32 @@ export interface PersistedOrionStateV15
   readonly policyDiffAiDirectSigning: boolean;
   readonly policyDiffAllowPromotion: boolean;
   readonly policyDiffMergeRails: boolean;
+}
+
+export interface PersistedOrionStateV16
+  extends Omit<PersistedOrionStateV15, "version" | "migratedFromVersion"> {
+  readonly version: 16;
+  readonly migratedFromVersion:
+    | 1
+    | 2
+    | 3
+    | 4
+    | 5
+    | 6
+    | 7
+    | 8
+    | 9
+    | 10
+    | 11
+    | 12
+    | 13
+    | 14
+    | 15
+    | null;
+  readonly clockMaxBackwardSkewSec: string;
+  readonly replicaSiteAReserveBps: string;
+  readonly replicaSiteBReserveBps: string;
+  readonly replicaSiteBTainted: boolean;
 }
 
 const DEFAULT_RESERVES_USD_MICRO = 3_455_749_000_000n;
@@ -609,6 +636,19 @@ export function createDefaultPersistedStateV15(): PersistedOrionStateV15 {
     policyDiffAiDirectSigning: false,
     policyDiffAllowPromotion: false,
     policyDiffMergeRails: false,
+  };
+}
+
+export function createDefaultPersistedStateV16(): PersistedOrionStateV16 {
+  const v15 = createDefaultPersistedStateV15();
+  return {
+    ...v15,
+    version: 16,
+    migratedFromVersion: null,
+    clockMaxBackwardSkewSec: "0",
+    replicaSiteAReserveBps: "10850",
+    replicaSiteBReserveBps: "9999",
+    replicaSiteBTainted: true,
   };
 }
 
@@ -1427,6 +1467,73 @@ export function migrateV1ToV15(v1: PersistedOrionStateV1): PersistedOrionStateV1
   return { ...migrateV13ToV15(migrateV1ToV13(v1)), migratedFromVersion: 1, priorSnapshotJson: JSON.stringify(v1, null, 2) };
 }
 
+export function migrateV15ToV16(
+  v15: PersistedOrionStateV15
+): PersistedOrionStateV16 {
+  validateCoreBigIntFields(v15);
+  BigInt(v15.chaosSeed);
+  validatePilotBigIntFields(v15);
+  validateFederationBigIntFields(v15.federationLegs);
+  validateSolvencyBigIntFields(v15.solvencyAccounts);
+  BigInt(v15.marketNcbUsdMicro);
+  BigInt(v15.fuzzSeed);
+  BigInt(v15.stressRedemptionWaveBps);
+  BigInt(v15.stressIdrReserveMicro);
+  return {
+    ...v15,
+    version: 16,
+    migratedFromVersion: 15,
+    priorSnapshotJson: JSON.stringify(v15, null, 2),
+    clockMaxBackwardSkewSec: "0",
+    replicaSiteAReserveBps: "10850",
+    replicaSiteBReserveBps: "9999",
+    replicaSiteBTainted: true,
+  };
+}
+
+export function migrateV14ToV16(v14: PersistedOrionStateV14): PersistedOrionStateV16 {
+  return { ...migrateV15ToV16(migrateV14ToV15(v14)), migratedFromVersion: 14, priorSnapshotJson: JSON.stringify(v14, null, 2) };
+}
+export function migrateV13ToV16(v13: PersistedOrionStateV13): PersistedOrionStateV16 {
+  return { ...migrateV15ToV16(migrateV13ToV15(v13)), migratedFromVersion: 13, priorSnapshotJson: JSON.stringify(v13, null, 2) };
+}
+export function migrateV12ToV16(v12: PersistedOrionStateV12): PersistedOrionStateV16 {
+  return { ...migrateV15ToV16(migrateV12ToV15(v12)), migratedFromVersion: 12, priorSnapshotJson: JSON.stringify(v12, null, 2) };
+}
+export function migrateV11ToV16(v11: PersistedOrionStateV11): PersistedOrionStateV16 {
+  return { ...migrateV15ToV16(migrateV11ToV15(v11)), migratedFromVersion: 11, priorSnapshotJson: JSON.stringify(v11, null, 2) };
+}
+export function migrateV10ToV16(v10: PersistedOrionStateV10): PersistedOrionStateV16 {
+  return { ...migrateV15ToV16(migrateV10ToV15(v10)), migratedFromVersion: 10, priorSnapshotJson: JSON.stringify(v10, null, 2) };
+}
+export function migrateV9ToV16(v9: PersistedOrionStateV9): PersistedOrionStateV16 {
+  return { ...migrateV15ToV16(migrateV9ToV15(v9)), migratedFromVersion: 9, priorSnapshotJson: JSON.stringify(v9, null, 2) };
+}
+export function migrateV8ToV16(v8: PersistedOrionStateV8): PersistedOrionStateV16 {
+  return { ...migrateV15ToV16(migrateV8ToV15(v8)), migratedFromVersion: 8, priorSnapshotJson: JSON.stringify(v8, null, 2) };
+}
+export function migrateV7ToV16(v7: PersistedOrionStateV7): PersistedOrionStateV16 {
+  return { ...migrateV15ToV16(migrateV7ToV15(v7)), migratedFromVersion: 7, priorSnapshotJson: JSON.stringify(v7, null, 2) };
+}
+export function migrateV6ToV16(v6: PersistedOrionStateV6): PersistedOrionStateV16 {
+  return { ...migrateV15ToV16(migrateV6ToV15(v6)), migratedFromVersion: 6, priorSnapshotJson: JSON.stringify(v6, null, 2) };
+}
+export function migrateV5ToV16(v5: PersistedOrionStateV5): PersistedOrionStateV16 {
+  return { ...migrateV15ToV16(migrateV5ToV15(v5)), migratedFromVersion: 5, priorSnapshotJson: JSON.stringify(v5, null, 2) };
+}
+export function migrateV4ToV16(v4: PersistedOrionStateV4): PersistedOrionStateV16 {
+  return { ...migrateV15ToV16(migrateV4ToV15(v4)), migratedFromVersion: 4, priorSnapshotJson: JSON.stringify(v4, null, 2) };
+}
+export function migrateV3ToV16(v3: PersistedOrionStateV3): PersistedOrionStateV16 {
+  return { ...migrateV15ToV16(migrateV3ToV15(v3)), migratedFromVersion: 3, priorSnapshotJson: JSON.stringify(v3, null, 2) };
+}
+export function migrateV2ToV16(v2: PersistedOrionStateV2): PersistedOrionStateV16 {
+  return { ...migrateV15ToV16(migrateV2ToV15(v2)), migratedFromVersion: 2, priorSnapshotJson: JSON.stringify(v2, null, 2) };
+}
+export function migrateV1ToV16(v1: PersistedOrionStateV1): PersistedOrionStateV16 {
+  return { ...migrateV15ToV16(migrateV1ToV15(v1)), migratedFromVersion: 1, priorSnapshotJson: JSON.stringify(v1, null, 2) };
+}
+
 export function exportV1RollbackSnapshot(
   state:
     | PersistedOrionStateV2
@@ -1443,6 +1550,7 @@ export function exportV1RollbackSnapshot(
     | PersistedOrionStateV13
     | PersistedOrionStateV14
     | PersistedOrionStateV15
+    | PersistedOrionStateV16
 ): PersistedOrionStateV1 {
   return {
     version: 1,
@@ -1479,6 +1587,7 @@ export function exportV2RollbackSnapshot(
     | PersistedOrionStateV13
     | PersistedOrionStateV14
     | PersistedOrionStateV15
+    | PersistedOrionStateV16
 ): PersistedOrionStateV2 {
   return {
     ...exportV1RollbackSnapshot(state),
@@ -1504,6 +1613,7 @@ export function exportV3RollbackSnapshot(
     | PersistedOrionStateV13
     | PersistedOrionStateV14
     | PersistedOrionStateV15
+    | PersistedOrionStateV16
 ): PersistedOrionStateV3 {
   return {
     ...exportV2RollbackSnapshot(state),
@@ -1532,6 +1642,7 @@ export function exportV4RollbackSnapshot(
     | PersistedOrionStateV13
     | PersistedOrionStateV14
     | PersistedOrionStateV15
+    | PersistedOrionStateV16
 ): PersistedOrionStateV4 {
   return {
     ...exportV3RollbackSnapshot(state),
@@ -1562,6 +1673,7 @@ export function exportV5RollbackSnapshot(
     | PersistedOrionStateV13
     | PersistedOrionStateV14
     | PersistedOrionStateV15
+    | PersistedOrionStateV16
 ): PersistedOrionStateV5 {
   return {
     ...exportV4RollbackSnapshot(state),
@@ -1587,6 +1699,7 @@ export function exportV6RollbackSnapshot(
     | PersistedOrionStateV13
     | PersistedOrionStateV14
     | PersistedOrionStateV15
+    | PersistedOrionStateV16
 ): PersistedOrionStateV6 {
   return {
     ...exportV5RollbackSnapshot(state),
@@ -1610,6 +1723,7 @@ export function exportV7RollbackSnapshot(
     | PersistedOrionStateV13
     | PersistedOrionStateV14
     | PersistedOrionStateV15
+    | PersistedOrionStateV16
 ): PersistedOrionStateV7 {
   return {
     ...exportV6RollbackSnapshot(state),
@@ -1635,6 +1749,7 @@ export function exportV8RollbackSnapshot(
     | PersistedOrionStateV13
     | PersistedOrionStateV14
     | PersistedOrionStateV15
+    | PersistedOrionStateV16
 ): PersistedOrionStateV8 {
   return {
     ...exportV7RollbackSnapshot(state),
@@ -1656,6 +1771,7 @@ export function exportV9RollbackSnapshot(
     | PersistedOrionStateV13
     | PersistedOrionStateV14
     | PersistedOrionStateV15
+    | PersistedOrionStateV16
 ): PersistedOrionStateV9 {
   return {
     ...exportV8RollbackSnapshot(state),
@@ -1676,6 +1792,7 @@ export function exportV10RollbackSnapshot(
     | PersistedOrionStateV13
     | PersistedOrionStateV14
     | PersistedOrionStateV15
+    | PersistedOrionStateV16
 ): PersistedOrionStateV10 {
   return {
     ...exportV9RollbackSnapshot(state),
@@ -1697,6 +1814,7 @@ export function exportV11RollbackSnapshot(
     | PersistedOrionStateV13
     | PersistedOrionStateV14
     | PersistedOrionStateV15
+    | PersistedOrionStateV16
 ): PersistedOrionStateV11 {
   return {
     ...exportV10RollbackSnapshot(state),
@@ -1725,6 +1843,7 @@ export function exportV12RollbackSnapshot(
     | PersistedOrionStateV13
     | PersistedOrionStateV14
     | PersistedOrionStateV15
+    | PersistedOrionStateV16
 ): PersistedOrionStateV12 {
   return {
     ...exportV11RollbackSnapshot(state),
@@ -1751,7 +1870,10 @@ export function exportV12RollbackSnapshot(
 }
 
 export function exportV13RollbackSnapshot(
-  state: PersistedOrionStateV14 | PersistedOrionStateV15
+  state:
+    | PersistedOrionStateV14
+    | PersistedOrionStateV15
+    | PersistedOrionStateV16
 ): PersistedOrionStateV13 {
   return {
     ...exportV12RollbackSnapshot(state),
@@ -1776,6 +1898,41 @@ export function exportV13RollbackSnapshot(
     pqTargetSuite: state.pqTargetSuite,
     replayTranscript: state.replayTranscript,
     activeTab: state.activeTab > 41 ? 0 : state.activeTab,
+  };
+}
+
+export function exportV15RollbackSnapshot(
+  state: PersistedOrionStateV16
+): PersistedOrionStateV15 {
+  return {
+    ...exportV13RollbackSnapshot(state),
+    version: 15,
+    migratedFromVersion:
+      state.migratedFromVersion !== null && state.migratedFromVersion <= 14
+        ? (state.migratedFromVersion as
+            | 1
+            | 2
+            | 3
+            | 4
+            | 5
+            | 6
+            | 7
+            | 8
+            | 9
+            | 10
+            | 11
+            | 12
+            | 13
+            | 14)
+        : null,
+    streamChunkBytes: state.streamChunkBytes,
+    lastStreamSourceKind: state.lastStreamSourceKind,
+    policyDiffMinReserveBps: state.policyDiffMinReserveBps,
+    policyDiffPegUsdMicro: state.policyDiffPegUsdMicro,
+    policyDiffAiDirectSigning: state.policyDiffAiDirectSigning,
+    policyDiffAllowPromotion: state.policyDiffAllowPromotion,
+    policyDiffMergeRails: state.policyDiffMergeRails,
+    activeTab: state.activeTab > 44 ? 0 : state.activeTab,
   };
 }
 
@@ -3017,6 +3174,155 @@ export function loadPersistedStateV15(): PersistedOrionStateV15 {
 export function savePersistedStateV15(state: PersistedOrionStateV15): void {
   try {
     window.localStorage.setItem(STORAGE_KEY_V15, JSON.stringify(state));
+  } catch {
+    // Ignore storage quota or private browsing errors gracefully.
+  }
+}
+
+export function loadPersistedStateV16(): PersistedOrionStateV16 {
+  const fallback = createDefaultPersistedStateV16();
+  try {
+    const rawV16 = window.localStorage.getItem(STORAGE_KEY_V16);
+    if (rawV16) {
+      const parsed = JSON.parse(rawV16) as Partial<PersistedOrionStateV16>;
+      if (parsed.version === 16) {
+        const merged: PersistedOrionStateV16 = {
+          ...fallback,
+          ...parsed,
+          version: 16,
+          pilotConfig: parsed.pilotConfig ?? fallback.pilotConfig,
+          pilotState: parsed.pilotState ?? fallback.pilotState,
+          federationLegs: parsed.federationLegs ?? fallback.federationLegs,
+          bftOnlineValidators:
+            parsed.bftOnlineValidators ?? fallback.bftOnlineValidators,
+          solvencyAccounts:
+            parsed.solvencyAccounts ?? fallback.solvencyAccounts,
+          healerSignals: parsed.healerSignals ?? fallback.healerSignals,
+          liveFeedSnapshot: parsed.liveFeedSnapshot ?? null,
+          fxRatePreference:
+            parsed.fxRatePreference === "LIVE_PUBLIC_API"
+              ? "LIVE_PUBLIC_API"
+              : "FALLBACK_DEFAULT_RATE",
+          importedDatasets: Array.isArray(parsed.importedDatasets)
+            ? parsed.importedDatasets
+            : [],
+          adoptionRegistry:
+            Array.isArray(parsed.adoptionRegistry) &&
+            parsed.adoptionRegistry.length > 0
+              ? parsed.adoptionRegistry
+              : fallback.adoptionRegistry,
+          conformancePassports:
+            Array.isArray(parsed.conformancePassports) &&
+            parsed.conformancePassports.length > 0
+              ? parsed.conformancePassports
+              : fallback.conformancePassports,
+          merchantCatalogItems:
+            Array.isArray(parsed.merchantCatalogItems) &&
+            parsed.merchantCatalogItems.length > 0
+              ? parsed.merchantCatalogItems
+              : fallback.merchantCatalogItems,
+          pqSourceSuite: parsed.pqSourceSuite ?? fallback.pqSourceSuite,
+          pqTargetSuite: parsed.pqTargetSuite ?? fallback.pqTargetSuite,
+          replayTranscript:
+            Array.isArray(parsed.replayTranscript) &&
+            parsed.replayTranscript.length > 0
+              ? parsed.replayTranscript
+              : fallback.replayTranscript,
+          streamChunkBytes:
+            typeof parsed.streamChunkBytes === "number" && parsed.streamChunkBytes > 0
+              ? parsed.streamChunkBytes
+              : fallback.streamChunkBytes,
+          lastStreamSourceKind:
+            parsed.lastStreamSourceKind === "NDJSON_LOG" ||
+            parsed.lastStreamSourceKind === "WAL_ARCHIVE"
+              ? parsed.lastStreamSourceKind
+              : "CAPSULE_ARCHIVE",
+          policyDiffMinReserveBps:
+            typeof parsed.policyDiffMinReserveBps === "string"
+              ? parsed.policyDiffMinReserveBps
+              : fallback.policyDiffMinReserveBps,
+          policyDiffPegUsdMicro:
+            typeof parsed.policyDiffPegUsdMicro === "string"
+              ? parsed.policyDiffPegUsdMicro
+              : fallback.policyDiffPegUsdMicro,
+          policyDiffAiDirectSigning: Boolean(parsed.policyDiffAiDirectSigning),
+          policyDiffAllowPromotion: Boolean(parsed.policyDiffAllowPromotion),
+          policyDiffMergeRails: Boolean(parsed.policyDiffMergeRails),
+          clockMaxBackwardSkewSec:
+            typeof parsed.clockMaxBackwardSkewSec === "string"
+              ? parsed.clockMaxBackwardSkewSec
+              : fallback.clockMaxBackwardSkewSec,
+          replicaSiteAReserveBps:
+            typeof parsed.replicaSiteAReserveBps === "string"
+              ? parsed.replicaSiteAReserveBps
+              : fallback.replicaSiteAReserveBps,
+          replicaSiteBReserveBps:
+            typeof parsed.replicaSiteBReserveBps === "string"
+              ? parsed.replicaSiteBReserveBps
+              : fallback.replicaSiteBReserveBps,
+          replicaSiteBTainted:
+            typeof parsed.replicaSiteBTainted === "boolean"
+              ? parsed.replicaSiteBTainted
+              : fallback.replicaSiteBTainted,
+        };
+        validateCoreBigIntFields(merged);
+        BigInt(merged.chaosSeed);
+        validatePilotBigIntFields(merged);
+        validateFederationBigIntFields(merged.federationLegs);
+        validateSolvencyBigIntFields(merged.solvencyAccounts);
+        BigInt(merged.marketNcbUsdMicro);
+        BigInt(merged.fuzzSeed);
+        BigInt(merged.stressRedemptionWaveBps);
+        BigInt(merged.stressIdrReserveMicro);
+        BigInt(merged.clockMaxBackwardSkewSec);
+        BigInt(merged.replicaSiteAReserveBps);
+        BigInt(merged.replicaSiteBReserveBps);
+        return merged;
+      }
+    }
+
+    const migrateEntries: ReadonlyArray<{
+      key: string;
+      version: number;
+      run: (p: Record<string, unknown>) => PersistedOrionStateV16;
+    }> = [
+      { key: STORAGE_KEY_V15, version: 15, run: (p) => migrateV15ToV16({ ...createDefaultPersistedStateV15(), ...(p as Partial<PersistedOrionStateV15>), version: 15 }) },
+      { key: STORAGE_KEY_V14, version: 14, run: (p) => migrateV14ToV16({ ...createDefaultPersistedStateV14(), ...(p as Partial<PersistedOrionStateV14>), version: 14 }) },
+      { key: STORAGE_KEY_V13, version: 13, run: (p) => migrateV13ToV16({ ...createDefaultPersistedStateV13(), ...(p as Partial<PersistedOrionStateV13>), version: 13 }) },
+      { key: STORAGE_KEY_V12, version: 12, run: (p) => migrateV12ToV16({ ...createDefaultPersistedStateV12(), ...(p as Partial<PersistedOrionStateV12>), version: 12 }) },
+      { key: STORAGE_KEY_V11, version: 11, run: (p) => migrateV11ToV16({ ...createDefaultPersistedStateV11(), ...(p as Partial<PersistedOrionStateV11>), version: 11 }) },
+      { key: STORAGE_KEY_V10, version: 10, run: (p) => migrateV10ToV16({ ...createDefaultPersistedStateV10(), ...(p as Partial<PersistedOrionStateV10>), version: 10 }) },
+      { key: STORAGE_KEY_V9, version: 9, run: (p) => migrateV9ToV16({ ...createDefaultPersistedStateV9(), ...(p as Partial<PersistedOrionStateV9>), version: 9 }) },
+      { key: STORAGE_KEY_V8, version: 8, run: (p) => migrateV8ToV16({ ...createDefaultPersistedStateV8(), ...(p as Partial<PersistedOrionStateV8>), version: 8 }) },
+      { key: STORAGE_KEY_V7, version: 7, run: (p) => migrateV7ToV16({ ...createDefaultPersistedStateV7(), ...(p as Partial<PersistedOrionStateV7>), version: 7 }) },
+      { key: STORAGE_KEY_V6, version: 6, run: (p) => migrateV6ToV16({ ...createDefaultPersistedStateV6(), ...(p as Partial<PersistedOrionStateV6>), version: 6 }) },
+      { key: STORAGE_KEY_V5, version: 5, run: (p) => migrateV5ToV16({ ...createDefaultPersistedStateV5(), ...(p as Partial<PersistedOrionStateV5>), version: 5 }) },
+      { key: STORAGE_KEY_V4, version: 4, run: (p) => migrateV4ToV16({ ...createDefaultPersistedStateV4(), ...(p as Partial<PersistedOrionStateV4>), version: 4 }) },
+      { key: STORAGE_KEY_V3, version: 3, run: (p) => migrateV3ToV16({ ...createDefaultPersistedStateV3(), ...(p as Partial<PersistedOrionStateV3>), version: 3 }) },
+      { key: STORAGE_KEY_V2, version: 2, run: (p) => migrateV2ToV16({ ...createDefaultPersistedStateV2(), ...(p as Partial<PersistedOrionStateV2>), version: 2 }) },
+      { key: STORAGE_KEY_V1, version: 1, run: (p) => migrateV1ToV16({ ...createDefaultPersistedStateV1(), ...(p as Partial<PersistedOrionStateV1>), version: 1 }) },
+    ];
+
+    for (const entry of migrateEntries) {
+      const raw = window.localStorage.getItem(entry.key);
+      if (!raw) continue;
+      const parsed = JSON.parse(raw) as Record<string, unknown>;
+      if (parsed.version === entry.version) {
+        const migrated = entry.run(parsed);
+        window.localStorage.setItem(STORAGE_KEY_V16, JSON.stringify(migrated));
+        return migrated;
+      }
+    }
+
+    return fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+export function savePersistedStateV16(state: PersistedOrionStateV16): void {
+  try {
+    window.localStorage.setItem(STORAGE_KEY_V16, JSON.stringify(state));
   } catch {
     // Ignore storage quota or private browsing errors gracefully.
   }
