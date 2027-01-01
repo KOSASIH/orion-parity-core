@@ -1,0 +1,37 @@
+{
+  "schema": "op-ecosystem-fixture/11.0",
+  "mode": "SIMULATION / SANDBOX",
+  "provenance": "SANDBOX_DETERMINISTIC",
+  "profile": "pidualtx",
+  "aiDirectSigning": false,
+  "pegUsdMicro": "314159000000",
+  "fxUsdIdr": "16000",
+  "entries": [
+    {
+      "id": "pdt-001",
+      "sourceBalanceType": "Contribution Balance",
+      "amountMicroPi": "1000000",
+      "crossedExternalExchange": false,
+      "expectedClass": "CB",
+      "expectedDiodeState": "LOCKED_INTERNAL"
+    },
+    {
+      "id": "pdt-002",
+      "sourceBalanceType": "Contribution Balance",
+      "amountMicroPi": "250000",
+      "crossedExternalExchange": true,
+      "expectedClass": "NCB",
+      "expectedDiodeState": "TAINTED_EXCHANGE"
+    },
+    {
+      "id": "pdt-003",
+      "sourceBalanceType": "Mixed",
+      "cbInputMicroPi": "1000000",
+      "ncbInputMicroPi": "1",
+      "amountMicroPi": "1000001",
+      "crossedExternalExchange": false,
+      "expectedClass": "NCB",
+      "expectedDiodeState": "TAINTED_EXCHANGE"
+    }
+  ]
+}
