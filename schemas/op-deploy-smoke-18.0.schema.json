@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://orion-parity.org/schemas/op-deploy-smoke-18.0.schema.json",
+  "title": "ORION-PARITY Deployment Smoke & Contributor Verification Report (op-deploy-smoke/18.0)",
+  "description": "Digest-verified report for V18.0 local-dist or live URL deployment smoke checks, security header integrity, secret/float asset scanning, and optional contributor bridge fixture verification.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "mode",
+    "aiDirectSigning",
+    "sourceLabel",
+    "target",
+    "targetKind",
+    "reachable",
+    "markersChecked",
+    "securityHeaders",
+    "secretScanFindings",
+    "floatScanFindings",
+    "assetsScanned",
+    "overallStatus",
+    "findings",
+    "contentDigestSha256"
+  ],
+  "properties": {
+    "schema": { "const": "op-deploy-smoke/18.0" },
+    "mode": { "const": "SIMULATION / SANDBOX" },
+    "aiDirectSigning": { "const": false },
+    "sourceLabel": {
+      "enum": ["LIVE_PUBLIC_API", "USER_IMPORTED_FILE", "SANDBOX_DETERMINISTIC", "UNAVAILABLE"]
+    },
+    "target": { "type": "string", "minLength": 1 },
+    "targetKind": { "enum": ["LOCAL_DIST", "LIVE_URL", "BROWSER_RUNTIME"] },
+    "reachable": { "type": "boolean" },
+    "httpStatus": { "type": "integer", "minimum": 100, "maximum": 599 },
+    "fetchError": { "type": "string", "minLength": 1 },
+    "markersChecked": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["marker", "present"],
+        "properties": {
+          "marker": { "type": "string", "minLength": 1 },
+          "present": { "type": "boolean" }
+        }
+      }
+    },
+    "securityHeaders": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["header", "status", "observed"],
+        "properties": {
+          "header": { "type": "string", "minLength": 1 },
+          "status": { "enum": ["PASS", "WARN", "FAIL", "UNAVAILABLE", "LOCAL_DIST_NA"] },
+          "observed": { "type": "string" }
+        }
+      }
+    },
+    "secretScanFindings": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "floatScanFindings": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "assetsScanned": { "type": "integer", "minimum": 0 },
+    "overallStatus": { "enum": ["PASS", "FAIL", "UNAVAILABLE"] },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["code", "target", "detail"],
+        "properties": {
+          "code": {
+            "enum": [
+              "ERR_DEPLOY_MARKER_MISSING",
+              "ERR_DEPLOY_SECRET_LEAK",
+              "ERR_DEPLOY_FLOAT_LEAK",
+              "ERR_DEPLOY_HEADER_MISSING",
+              "ERR_DEPLOY_UNAVAILABLE",
+              "ERR_DEPLOY_AI_SIGNING_FORBIDDEN"
+            ]
+          },
+          "target": { "type": "string", "minLength": 1 },
+          "detail": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "contributorSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fixturesChecked",
+        "fixturesPassed",
+        "fixturesFailed",
+        "conformanceStatus",
+        "digestSha256"
+      ],
+      "properties": {
+        "fixturesChecked": { "type": "integer", "minimum": 0 },
+        "fixturesPassed": { "type": "integer", "minimum": 0 },
+        "fixturesFailed": { "type": "integer", "minimum": 0 },
+        "conformanceStatus": { "enum": ["CONFORMANT", "NON_CONFORMANT"] },
+        "digestSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    },
+    "contentDigestSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+  }
+}

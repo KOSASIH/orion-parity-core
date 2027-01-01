@@ -34,6 +34,7 @@ export interface UiCopy {
   readonly navTitleV15: string;
   readonly navTitleV16: string;
   readonly navTitleV17: string;
+  readonly navTitleV18: string;
   readonly domainTitles: readonly string[];
   readonly footerNote: string;
   readonly summaryAmountLabel: string;
@@ -54,12 +55,12 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "Illustrative simulation only. Code does not force external exchanges or central banks to honor PEG_USD_MICRO. Fiat payout envelopes are blocked whenever reserve coverage is below 10,000 bps (100.00%).",
     auditorBanner:
       "AUDITOR read-only mode is active. All state-mutating controls are disabled in both UI and event handlers.",
-    brandSubtitle: "SDCS-Ω Substrate · V17.0",
+    brandSubtitle: "SDCS-Ω Substrate · V18.0",
     roleOperator: "Operator",
     roleAuditor: "Auditor",
     resetSandbox: "Reset",
     rollbackSnapshot: "Export Rollback JSON",
-    migratedNotice: "Migrated losslessly to v17",
+    migratedNotice: "Migrated losslessly to v18",
     navSections: [
       "01. ZK-MLN Lineage",
       "02. Parity Diode",
@@ -112,6 +113,8 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "49. Cross-Book Proof Bridge",
       "50. Timelocked Freeze Governor",
       "51. Cold Archive Scrubber",
+      "52. Deployment Smoke Monitor",
+      "53. Contributor Fixture Harness",
     ],
     navTitleV1: "Core Layers (V1.0)",
     navTitleV2: "Verification Suite (V2.0)",
@@ -129,6 +132,7 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
     navTitleV15: "Kernel, Stream & Policy (V15.0)",
     navTitleV16: "DTN, Clock & Merge (V16.0)",
     navTitleV17: "Bridge, Freeze & Archive (V17.0)",
+    navTitleV18: "Deploy Smoke & Harness (V18.0)",
     domainTitles: [
       "Core Clearing & Ledger",
       "Verification & Solvency",
@@ -196,6 +200,8 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "Cross-Book Inclusion Proof Bridge",
       "Timelocked Quorum Freeze Governor (3-of-5)",
       "Long-Horizon Cold Archive Scrubber (op-cold-archive/17.0)",
+      "Deployment & Header Integrity Monitor (op-deploy-smoke/18.0)",
+      "Contributor Fixture Harness (examples/bridge-*.json)",
     ],
     layerDescs: [
       "Constructs domain-separated SHA-256 Merkle trees separating CB and NCB origin classes while blinding raw user identifiers.",
@@ -249,6 +255,8 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "Verify Merkle inclusion proofs and nullifier uniqueness across CB and NCB books and community adapter fixtures, confirming immediate rejection of replayed nullifiers and supply mismatches.",
       "Trigger protective emergency freezes, advance monotonic epochs, and verify deterministic ERR_TIMELOCK_NOT_ELAPSED and < 10,000 bps reserve blocks on premature unfreeze attempts.",
       "Scrub multi-version archive bundles (1.0–17.0) offline, simulate a single flipped character in an archived epoch, and export a digest-verified op-cold-archive/17.0 scrub report JSON.",
+      "Inspect active runtime boundary flags (SIMULATION / SANDBOX, AI_DIRECT_SIGNING = false), run a read-only check against https://orion-parity-core.vercel.app (honest UNAVAILABLE offline/CORS), and export a digest-verified op-deploy-smoke/18.0 report.",
+      "Drag-and-drop or select any examples/bridge-*.json fixture, validate schema compliance, decimal/rail separation, and CB -> NCB diode outcomes, and copy a ready-to-paste PR verification checklist.",
     ],
   },
   ID: {
@@ -257,12 +265,12 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "Hanya simulasi ilustratif. Kode ini tidak memaksa bursa eksternal atau bank sentral mengakui PEG_USD_MICRO. Amplop pembayaran fiat diblokir jika cakupan cadangan di bawah 10.000 bps (100,00%).",
     auditorBanner:
       "Mode baca-saja AUDITOR aktif. Seluruh kontrol pengubah status dinonaktifkan pada antarmuka maupun event handler.",
-    brandSubtitle: "Substrat SDCS-Ω · V17.0",
+    brandSubtitle: "Substrat SDCS-Ω · V18.0",
     roleOperator: "Operator",
     roleAuditor: "Auditor",
     resetSandbox: "Atur Ulang",
     rollbackSnapshot: "Ekspor JSON Rollback",
-    migratedNotice: "Dimigrasikan ke v17",
+    migratedNotice: "Dimigrasikan ke v18",
     navSections: [
       "01. Silsilah ZK-MLN",
       "02. Dioda Paritas",
@@ -315,6 +323,8 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "49. Jembatan Bukti Lintas Buku",
       "50. Gubernur Freeze Timelock",
       "51. Scrubber Arsip Dingin",
+      "52. Monitor Uji Asap Deploy",
+      "53. Harness Fixture Kontributor",
     ],
     navTitleV1: "Lapisan Inti (V1.0)",
     navTitleV2: "Rangkaian Verifikasi (V2.0)",
@@ -332,6 +342,7 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
     navTitleV15: "Kernel, Stream & Kebijakan (V15.0)",
     navTitleV16: "DTN, Jam & Replika (V16.0)",
     navTitleV17: "Jembatan, Freeze & Arsip (V17.0)",
+    navTitleV18: "Uji Asap Deploy & Harness (V18.0)",
     domainTitles: [
       "Kliring Inti & Buku Besar",
       "Verifikasi & Solvensi",
@@ -399,6 +410,8 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "Jembatan Bukti Inklusi Lintas Buku",
       "Gubernur Freeze Kuorum Timelock (3-dari-5)",
       "Scrubber Arsip Dingin Jangka Panjang (op-cold-archive/17.0)",
+      "Monitor Integritas Deployment & Header (op-deploy-smoke/18.0)",
+      "Harness Fixture Kontributor (examples/bridge-*.json)",
     ],
     layerDescs: [
       "Membangun pohon Merkle SHA-256 terpisah-domain yang membedakan asal CB dan NCB tanpa mengekspos identitas asli pengguna.",
@@ -452,6 +465,8 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "Verifikasi bukti inklusi Merkle dan keunikan nullifier lintas buku CB dan NCB serta adapter komunitas, memastikan penolakan instan replay nullifier dan selisih pasokan.",
       "Picu pembekuan darurat protektif, majukan epoch monotonik, dan uji pemblokiran deterministik ERR_TIMELOCK_NOT_ELAPSED serta cadangan < 10.000 bps saat percobaan pencairan dini.",
       "Pindai bundel arsip multi-versi (1.0–17.0) secara luring, simulasikan perubahan satu karakter pada epoch lama, dan ekspor laporan scrub op-cold-archive/17.0 terverifikasi digest.",
+      "Periksa penanda batas runtime aktif (SIMULATION / SANDBOX, AI_DIRECT_SIGNING = false), jalankan uji baca-saja ke https://orion-parity-core.vercel.app (status UNAVAILABLE jujur saat luring/CORS), dan ekspor laporan op-deploy-smoke/18.0.",
+      "Seret atau pilih fixture examples/bridge-*.json, validasi kepatuhan skema, pemisahan desimal/rel, dan hasil dioda CB -> NCB, lalu salin checklist verifikasi PR siap tempel.",
     ],
   },
 };
