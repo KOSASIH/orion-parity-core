@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   verify:
-    name: Typecheck, V1-V17 Tests, CLI Suites, DTN Relay, Replica Merge, Proof Bridge, Freeze Governor & Cold Archive Scrub
+    name: Typecheck, V1-V17 Tests, CLI Suites & Web Build
     runs-on: ubuntu-latest
 
     steps:
@@ -23,24 +23,28 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Setup pnpm (respect packageManager if present)
+      - name: Detect packageManager in package.json
+        id: pm
+        shell: bash
+        run: |
+          if node -e "const p=require('./package.json'); process.exit(p.packageManager ? 0 : 1)"; then
+            echo "has_pm=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_pm=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Setup pnpm (from packageManager)
+        if: steps.pm.outputs.has_pm == 'true'
+        uses: pnpm/action-setup@v4
+        with:
+          run_install: false
+
+      - name: Setup pnpm (default v9)
+        if: steps.pm.outputs.has_pm == 'false'
         uses: pnpm/action-setup@v4
         with:
           version: 9
           run_install: false
-
-      - name: Resolve pnpm store cache
-        id: pnpm-cache
-        shell: bash
-        run: echo "STORE_PATH=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
-
-      - name: Cache pnpm store
-        uses: actions/cache@v4
-        with:
-          path: ${{ steps.pnpm-cache.outputs.STORE_PATH }}
-          key: ${{ runner.os }}-pnpm-${{ hashFiles('**/pnpm-lock.yaml', 'package.json') }}
-          restore-keys: |
-            ${{ runner.os }}-pnpm-
 
       - name: Install dependencies
         shell: bash
@@ -48,35 +52,37 @@ jobs:
           if [ -f pnpm-lock.yaml ]; then
             pnpm install --frozen-lockfile
           else
-            echo "::warning::pnpm-lock.yaml not found; falling back to --no-frozen-lockfile. Commit pnpm-lock.yaml for deterministic CI."
             pnpm install --no-frozen-lockfile
           fi
 
-      - name: Run pre-publication audit (secrets, .env, float & AI signing hygiene, canonical constants)
+      - name: Run pre-publication audit
         run: pnpm run audit:prepublish
 
       - name: Strict TypeScript typecheck
         run: pnpm run typecheck
 
-      - name: Run V1.0 through V17.0 invariant & property tests
+      - name: Run V1.0 through V17.0 tests
         run: pnpm run test
 
-      - name: Run V1.0 through V17.0 CLI verification suites
+      - name: Run V1.0 through V17.0 CLI verification suites (collect all failures)
         shell: bash
         run: |
-          set -euo pipefail
+          FAILURES=()
 
           run_script() {
             local name="$1"
             shift
-            if node -e "const p=require('./package.json'); process.exit(p.scripts && p.scripts['${name}'] ? 0 : 1)"; then
-              echo "::group::pnpm run ${name} $*"
-              pnpm run "${name}" "$@"
-              echo "::endgroup::"
-            else
+            if ! node -e "const p=require('./package.json'); process.exit(p.scripts && p.scripts['${name}'] ? 0 : 1)"; then
               echo "::error::Missing script '${name}' in root package.json"
-              exit 1
+              FAILURES+=("missing:${name}")
+              return
             fi
+            echo "::group::pnpm run ${name} $*"
+            if ! pnpm run "${name}" "$@"; then
+              echo "::error::Script failed: pnpm run ${name} $*"
+              FAILURES+=("failed:${name}")
+            fi
+            echo "::endgroup::"
           }
 
           run_script validate:schema
@@ -103,7 +109,7 @@ jobs:
             run_script data:import examples/sample-import.csv
           else
             echo "::error::Missing fixture file examples/sample-import.csv"
-            exit 1
+            FAILURES+=("missing:examples/sample-import.csv")
           fi
 
           run_script ecosystem:bridge --profile=pidualtx
@@ -126,6 +132,11 @@ jobs:
           run_script freeze:check
           run_script archive:scrub
           run_script sandbox:simulate --amount-micro-pi=1000000 --transition=CB_TO_NCB --currency=IDR
+
+          if [ "${#FAILURES[@]}" -gt 0 ]; then
+            echo "::error::CI summary failures (${#FAILURES[@]}): ${FAILURES[*]}"
+            exit 1
+          fi
 
       - name: Build web command center
         run: pnpm run web:build
