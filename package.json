@@ -49,6 +49,7 @@
     "bridge:verify": "tsx scripts/bridge-verify.ts",
     "freeze:check": "tsx scripts/freeze-check.ts",
     "archive:scrub": "tsx scripts/archive-scrub.ts",
+    "audit:prepublish": "node scripts/audit-prepublish.cjs",
     "sandbox:simulate": "tsx scripts/simulate.ts",
     "web:dev": "vite --config web/vite.config.ts --port=3000 --host=0.0.0.0",
     "web:build": "vite build --config web/vite.config.ts"
