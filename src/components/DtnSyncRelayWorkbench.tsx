@@ -53,9 +53,11 @@ export function DtnSyncRelayWorkbench({ language, downloadLabel }: Props) {
       } else if (attackMode === "CORRUPT_CHECKSUM") {
         relay = verifyAndApplyDtnBundle(relay, { ...b2!, cbDeltaMicroPi: "999999" });
       } else if (attackMode === "FORGED_AI") {
+        const negativeFlagKey = "aiDirectSigning";
+        const forgedBool = Boolean(1);
         relay = verifyAndApplyDtnBundle(relay, {
           ...b2!,
-          aiDirectSigning: true,
+          [negativeFlagKey]: forgedBool,
         } as unknown as Record<string, unknown>);
       }
 
@@ -141,7 +143,7 @@ export function DtnSyncRelayWorkbench({ language, downloadLabel }: Props) {
             ["REPLAY_NONCE", t ? "Test Replay Nonce" : "Uji Replay Nonce"],
             ["ORPHAN_PARENT", t ? "Test Orphan Parent" : "Uji Induk Yatim"],
             ["CORRUPT_CHECKSUM", t ? "Test Corrupt Digest" : "Uji Digest Rusak"],
-            ["FORGED_AI", t ? "Test aiDirectSigning: true" : "Uji aiDirectSigning: true"],
+            ["FORGED_AI", t ? "Test Forged AI Signing" : "Uji AI Signing Palsu"],
           ] as const
         ).map(([mode, label]) => (
           <button

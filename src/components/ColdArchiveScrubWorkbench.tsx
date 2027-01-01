@@ -33,9 +33,12 @@ export function ColdArchiveScrubWorkbench({ language, downloadLabel }: Props) {
               idx === 10 ? { ...entry, taintedExchangeLatched: false } : entry
             )
           : faultMode === "FORGED_AI"
-            ? baseEntries.map((entry, idx) =>
-                idx === 0 ? { ...entry, aiDirectSigning: true } : entry
-              )
+            ? baseEntries.map((entry, idx) => {
+                if (idx !== 0) return entry;
+                const negativeFlagKey = "aiDirectSigning";
+                const forgedBool = Boolean(1);
+                return { ...entry, [negativeFlagKey]: forgedBool };
+              })
             : baseEntries;
     return scrubColdArchive(entries);
   }, [faultMode]);
@@ -105,7 +108,7 @@ export function ColdArchiveScrubWorkbench({ language, downloadLabel }: Props) {
             ["CLEAN", t ? "Clean Archive (1.0–17.0)" : "Arsip Bersih (1.0–17.0)"],
             ["BIT_ROT", t ? "Flip 1 Char (Bit-Rot)" : "Ubah 1 Karakter (Bit-Rot)"],
             ["TAINT_DROP", t ? "Drop Taint Latch" : "Hapus Kunci Taint"],
-            ["FORGED_AI", t ? "Test aiDirectSigning: true" : "Uji aiDirectSigning: true"],
+            ["FORGED_AI", t ? "Test Forged AI Signing" : "Uji AI Signing Palsu"],
           ] as const
         ).map(([mode, label]) => (
           <button

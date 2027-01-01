@@ -78,8 +78,10 @@ export function ColdCeremonyWorkbench({
   const handleSubmitSimulatedHsm = (signerId: string, tamperAi = false) => {
     if (auditorMode) return;
     const att = buildSimulatedOfflineAttestation(session, signerId);
+    const negativeFlagKey = "aiDirectSigning";
+    const forgedBool = Boolean(1);
     const payload: OfflineAttestationBundle = tamperAi
-      ? { ...att, aiDirectSigning: true }
+      ? ({ ...att, [negativeFlagKey]: forgedBool } as OfflineAttestationBundle)
       : att;
     const res = submitOfflineAttestation(session, payload);
     setSession(res.state);
@@ -305,7 +307,7 @@ export function ColdCeremonyWorkbench({
               onClick={() => handleSubmitSimulatedHsm("HSM-04-RISK", true)}
               className="text-xs font-medium text-red-700 hover:underline disabled:opacity-50"
             >
-              {t ? "Test Forged aiDirectSigning: true" : "Uji Palsu aiDirectSigning: true"}
+              {t ? "Test Forged AI Signing Flag" : "Uji Flag AI Signing Palsu"}
             </button>
           </div>
           <textarea

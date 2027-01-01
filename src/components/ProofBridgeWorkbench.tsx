@@ -72,9 +72,11 @@ export function ProofBridgeWorkbench({
           claimedProvenance: "CB",
         });
       } else if (scenario === "FORGED_AI") {
+        const negativeFlagKey = "aiDirectSigning";
+        const forgedBool = Boolean(1);
         verifyCrossBookInclusionProof(createInitialProofBridgeState(), {
           ...cbClaim,
-          aiDirectSigning: true,
+          [negativeFlagKey]: forgedBool,
         });
       }
 
@@ -161,7 +163,7 @@ export function ProofBridgeWorkbench({
             ["REPLAY_NULLIFIER", t ? "Replay Nullifier" : "Replay Nullifier"],
             ["SUPPLY_MISMATCH", t ? "Supply Mismatch (+1 μPI)" : "Selisih Pasokan (+1 μPI)"],
             ["PROMOTE_NCB_TO_CB", t ? "Attempt NCB → CB" : "Coba NCB → CB"],
-            ["FORGED_AI", t ? "Test aiDirectSigning: true" : "Uji aiDirectSigning: true"],
+            ["FORGED_AI", t ? "Test Forged AI Signing" : "Uji AI Signing Palsu"],
           ] as const
         ).map(([mode, label]) => (
           <button

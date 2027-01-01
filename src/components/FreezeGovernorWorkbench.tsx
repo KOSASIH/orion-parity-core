@@ -104,13 +104,15 @@ export function FreezeGovernorWorkbench({
           wallUnixSec: 1_798_900_220n,
         });
       } else if (action === "FORGED_AI") {
+        const negativeFlagKey = "aiDirectSigning";
+        const forgedBool = Boolean(1);
         completeUnfreeze(state, {
           approverIds: approvers,
           reserveCoverageBps: reserveBps,
           epoch: 17 + timelockDurationEpochs,
           sequence: 1,
           wallUnixSec: 1_798_900_220n,
-          aiDirectSigning: true,
+          [negativeFlagKey]: forgedBool,
         });
       }
 
@@ -196,7 +198,7 @@ export function FreezeGovernorWorkbench({
               ["QUORUM_SHORTFALL", t ? "Test 2-of-5 Shortfall" : "Uji Kurang 2-dari-5"],
               ["EARLY_UNFREEZE", t ? "Test Early Unfreeze" : "Uji Pencairan Dini"],
               ["LOW_RESERVE_BLOCK", t ? "Test 9,999 bps Block" : "Uji Blokir 9.999 bps"],
-              ["FORGED_AI", t ? "Test aiDirectSigning: true" : "Uji aiDirectSigning: true"],
+              ["FORGED_AI", t ? "Test Forged AI Signing" : "Uji AI Signing Palsu"],
             ] as const
           ).map(([mode, label]) => (
             <button

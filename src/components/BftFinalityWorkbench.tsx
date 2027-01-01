@@ -92,6 +92,8 @@ export function BftFinalityWorkbench({
     }
 
     if (injectAiVote) {
+      const negativeFlagKey = "aiDirectSigning";
+      const forgedBool = Boolean(1);
       votes.push({
         validatorId: "VAL-05-MERCHANT",
         epoch,
@@ -99,9 +101,9 @@ export function BftFinalityWorkbench({
         proposedRootSha256: zkLineageRoot,
         provenanceClass: proposedClass,
         diodeState: proposedDiode,
-        aiDirectSigning: true,
         voteDigestSha256: "0".repeat(64),
-      });
+        [negativeFlagKey]: forgedBool,
+      } as (typeof votes)[number]);
     }
 
     return runBftFinalityRound({

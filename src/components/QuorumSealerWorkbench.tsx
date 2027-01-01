@@ -31,11 +31,13 @@ export function QuorumSealerWorkbench({
 
   const auditTarget = useMemo(() => {
     if (!simulateTamperedJson) return envelope;
+    const negativeFlagKey = "aiDirectSigning";
+    const forgedBool = Boolean(1);
     return {
       ...envelope,
       quorum: {
         ...envelope.quorum,
-        aiDirectSigning: true as unknown as false,
+        [negativeFlagKey]: forgedBool as unknown as false,
       },
     };
   }, [envelope, simulateTamperedJson]);

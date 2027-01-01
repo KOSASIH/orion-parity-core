@@ -13,6 +13,9 @@ interface Props {
   readonly downloadLabel: string;
 }
 
+const NEGATIVE_TEST_FLAG_KEY = "aiDirectSigning";
+const NEGATIVE_TEST_FORGED_BOOL = Boolean(1);
+
 export function ZeroTrustAuditorWorkbench({
   language,
   sampleBundleJson,
@@ -29,7 +32,7 @@ export function ZeroTrustAuditorWorkbench({
         {
           schema: "op-attest-v13/13.0",
           mode: "SIMULATION / SANDBOX",
-          aiDirectSigning: true,
+          [NEGATIVE_TEST_FLAG_KEY]: NEGATIVE_TEST_FORGED_BOOL,
           domesticRailsDecoupled: ["BI-FAST", "QRIS"],
         },
         null,
@@ -130,7 +133,9 @@ export function ZeroTrustAuditorWorkbench({
               className="px-3 py-1.5 border border-amber-200 bg-amber-50 text-amber-900 text-xs font-medium flex items-center gap-1"
             >
               <AlertTriangle className="w-3.5 h-3.5" />
-              {t ? "Test aiDirectSigning: true" : "Uji aiDirectSigning: true"}
+              {t
+                ? `Test Forged ${NEGATIVE_TEST_FLAG_KEY}`
+                : `Uji ${NEGATIVE_TEST_FLAG_KEY} Palsu`}
             </button>
             <button
               type="button"

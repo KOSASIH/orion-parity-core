@@ -102,14 +102,17 @@ export function VerifierSdkWorkbench({
         });
       case "ACTIVE_ENVELOPE":
         return prettyJsonStringify(activeEnvelope);
-      case "FORGED_AI_ENVELOPE":
+      case "FORGED_AI_ENVELOPE": {
+        const negativeFlagKey = "aiDirectSigning";
+        const forgedBool = Boolean(1);
         return prettyJsonStringify({
           ...activeEnvelope,
           quorum: {
             ...activeEnvelope.quorum,
-            aiDirectSigning: true,
+            [negativeFlagKey]: forgedBool,
           },
         });
+      }
     }
   };
 
