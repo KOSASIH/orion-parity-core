@@ -2,8 +2,8 @@
  * @license Apache-2.0
  * Copyright 2026 KOSASIH (kosasihg88@gmail.com) — Kuningan, West Java, Indonesia
  *
- * ORION-PARITY Command Center V13.0 — Sovereign Dual-Clearing Substrate (SDCS-Ω)
- * Connects all V1.0–V13.0 pure-TypeScript packages into one unified web app.
+ * ORION-PARITY Command Center V15.0 — Sovereign Dual-Clearing Substrate (SDCS-Ω)
+ * Connects all V1.0–V15.0 pure-TypeScript packages into one unified web app.
  */
 
 import { useEffect, useMemo, useState } from "react";
@@ -50,12 +50,12 @@ import {
 import { executeTranscriptReplay } from "../packages/transcript-replay/src/index.ts";
 import { COPY } from "./i18n.ts";
 import {
-  createDefaultPersistedStateV13,
-  exportV12RollbackSnapshot,
+  createDefaultPersistedStateV15,
+  exportV13RollbackSnapshot,
   hydrateDiodeToken,
-  loadPersistedStateV13,
-  type PersistedOrionStateV13,
-  savePersistedStateV13,
+  loadPersistedStateV15,
+  type PersistedOrionStateV15,
+  savePersistedStateV15,
   serializeDiodeToken,
   type StoredFederationLeg,
   type StoredPilotConfig,
@@ -104,6 +104,9 @@ import { OpenSpecPortalWorkbench } from "./components/OpenSpecPortalWorkbench.ts
 import { PqMigratorWorkbench } from "./components/PqMigratorWorkbench.tsx";
 import { TranscriptReplayWorkbench } from "./components/TranscriptReplayWorkbench.tsx";
 import { ZeroTrustAuditorWorkbench } from "./components/ZeroTrustAuditorWorkbench.tsx";
+import { WasmKernelParityWorkbench } from "./components/WasmKernelParityWorkbench.tsx";
+import { StreamVerifierWorkbench } from "./components/StreamVerifierWorkbench.tsx";
+import { PolicyLockWorkbench } from "./components/PolicyLockWorkbench.tsx";
 import { ProvenanceBadge } from "./components/ProvenanceBadge.tsx";
 
 const NAV_DOMAINS: ReadonlyArray<{ readonly indices: readonly number[] }> = [
@@ -111,12 +114,12 @@ const NAV_DOMAINS: ReadonlyArray<{ readonly indices: readonly number[] }> = [
   { indices: [6, 7, 8, 15, 16, 21, 22, 23] },
   { indices: [9, 10, 11, 12, 13, 14, 17, 18, 19] },
   { indices: [20, 24, 25, 26, 27, 28, 29] },
-  { indices: [30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41] },
+  { indices: [30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44] },
 ];
 
 export default function App() {
-  const [state, setState] = useState<PersistedOrionStateV13>(() =>
-    loadPersistedStateV13()
+  const [state, setState] = useState<PersistedOrionStateV15>(() =>
+    loadPersistedStateV15()
   );
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [openDomains, setOpenDomains] = useState<Record<number, boolean>>({
@@ -128,7 +131,7 @@ export default function App() {
   });
 
   useEffect(() => {
-    savePersistedStateV13(state);
+    savePersistedStateV15(state);
   }, [state]);
 
   const copy = COPY[state.language];
@@ -275,12 +278,12 @@ export default function App() {
   const handleExportRollbackSnapshot = () => {
     const json =
       state.priorSnapshotJson ??
-      JSON.stringify(exportV12RollbackSnapshot(state), null, 2);
+      JSON.stringify(exportV13RollbackSnapshot(state), null, 2);
     const blob = new Blob([json], { type: "application/json;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `orion-parity-rollback-from-v13.json`;
+    a.download = `orion-parity-rollback-from-v15.json`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -288,7 +291,7 @@ export default function App() {
   // Mutating handlers (ALL guarded internally when auditorMode is true)
   const handleResetSandbox = () => {
     if (state.auditorMode) return;
-    const fresh = createDefaultPersistedStateV13();
+    const fresh = createDefaultPersistedStateV15();
     setState({
       ...fresh,
       language: state.language,
@@ -511,7 +514,7 @@ export default function App() {
   };
 
   const handleUpdateHealerSignals = (
-    healerSignals: PersistedOrionStateV13["healerSignals"]
+    healerSignals: PersistedOrionStateV15["healerSignals"]
   ) => {
     if (state.auditorMode) return;
     setState((prev) => ({ ...prev, healerSignals }));
@@ -607,12 +610,41 @@ export default function App() {
     return JSON.stringify(sample, null, 2);
   }, [opEnvelope.canonicalDigestSha256, opEnvelope.schema, replayResult.headRootSha256, state.epoch]);
 
+  const handleUpdateStreamConfig = (
+    streamChunkBytes: number,
+    lastStreamSourceKind: "NDJSON_LOG" | "CAPSULE_ARCHIVE" | "WAL_ARCHIVE"
+  ) => {
+    if (state.auditorMode) return;
+    setState((prev) => ({ ...prev, streamChunkBytes, lastStreamSourceKind }));
+  };
+
+  const handleUpdatePolicyDiff = (next: {
+    readonly minReserveBps: string;
+    readonly pegUsdMicro: string;
+    readonly aiDirectSigning: boolean;
+    readonly allowPromotion: boolean;
+    readonly mergeRails: boolean;
+  }) => {
+    if (state.auditorMode) return;
+    setState((prev) => ({
+      ...prev,
+      policyDiffMinReserveBps: next.minReserveBps,
+      policyDiffPegUsdMicro: next.pegUsdMicro,
+      policyDiffAiDirectSigning: next.aiDirectSigning,
+      policyDiffAllowPromotion: next.allowPromotion,
+      policyDiffMergeRails: next.mergeRails,
+    }));
+  };
+
   const activeTitle = copy.layerTitles[state.activeTab] ?? copy.layerTitles[0];
   const activeDesc = copy.layerDescs[state.activeTab] ?? copy.layerDescs[0];
   const activeProvenanceLabel =
     state.activeTab === 30
       ? "LIVE_PUBLIC_API"
-      : state.activeTab === 31 || state.activeTab === 33 || state.activeTab === 41
+      : state.activeTab === 31 ||
+          state.activeTab === 33 ||
+          state.activeTab === 41 ||
+          state.activeTab === 43
         ? "USER_IMPORTED_FILE"
         : "SANDBOX_DETERMINISTIC";
 
@@ -1337,6 +1369,35 @@ export default function App() {
                 <ZeroTrustAuditorWorkbench
                   language={state.language}
                   sampleBundleJson={sampleAttestV13Json}
+                  downloadLabel={copy.downloadJson}
+                />
+              )}
+              {state.activeTab === 42 && (
+                <WasmKernelParityWorkbench
+                  language={state.language}
+                  downloadLabel={copy.downloadJson}
+                />
+              )}
+              {state.activeTab === 43 && (
+                <StreamVerifierWorkbench
+                  language={state.language}
+                  auditorMode={state.auditorMode}
+                  chunkBytes={state.streamChunkBytes}
+                  sourceKind={state.lastStreamSourceKind}
+                  onUpdateConfig={handleUpdateStreamConfig}
+                  downloadLabel={copy.downloadJson}
+                />
+              )}
+              {state.activeTab === 44 && (
+                <PolicyLockWorkbench
+                  language={state.language}
+                  auditorMode={state.auditorMode}
+                  minReserveBps={state.policyDiffMinReserveBps}
+                  pegUsdMicro={state.policyDiffPegUsdMicro}
+                  aiDirectSigning={state.policyDiffAiDirectSigning}
+                  allowPromotion={state.policyDiffAllowPromotion}
+                  mergeRails={state.policyDiffMergeRails}
+                  onUpdateDiff={handleUpdatePolicyDiff}
                   downloadLabel={copy.downloadJson}
                 />
               )}

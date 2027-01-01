@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://orion-parity.org/schemas/op-stream-audit-15.0.schema.json",
+  "title": "ORION-PARITY Streaming Large-Archive Verification Receipt (op-stream-audit/15.0)",
+  "description": "Bounded-memory incremental verification receipt for NDJSON logs, op-capsule/14.0 exports, and multi-epoch WAL archives with BigInt decimal strings, irreversible taint tracking, and AI_DIRECT_SIGNING locked to false.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "mode",
+    "aiDirectSigning",
+    "sourceKind",
+    "passed",
+    "abortedEarly",
+    "linesProcessed",
+    "chunksProcessed",
+    "bytesProcessed",
+    "maxCarryBufferBytes",
+    "cbNetMicroPi",
+    "ncbNetMicroPi",
+    "taintedCount",
+    "reserveBreachCount",
+    "finalChainDigestSha256",
+    "domesticRailsDecoupled",
+    "fault",
+    "contentDigestSha256"
+  ],
+  "properties": {
+    "schema": { "const": "op-stream-audit/15.0" },
+    "mode": { "const": "SIMULATION / SANDBOX" },
+    "aiDirectSigning": { "const": false },
+    "sourceKind": { "enum": ["NDJSON_LOG", "CAPSULE_ARCHIVE", "WAL_ARCHIVE"] },
+    "passed": { "type": "boolean" },
+    "abortedEarly": { "type": "boolean" },
+    "linesProcessed": { "type": "integer", "minimum": 0 },
+    "chunksProcessed": { "type": "integer", "minimum": 0 },
+    "bytesProcessed": { "type": "string", "pattern": "^(0|[1-9][0-9]*)$" },
+    "maxCarryBufferBytes": { "type": "integer", "minimum": 0 },
+    "cbNetMicroPi": { "type": "string", "pattern": "^(0|[1-9][0-9]*)$" },
+    "ncbNetMicroPi": { "type": "string", "pattern": "^(0|[1-9][0-9]*)$" },
+    "taintedCount": { "type": "integer", "minimum": 0 },
+    "reserveBreachCount": { "type": "integer", "minimum": 0 },
+    "finalChainDigestSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "domesticRailsDecoupled": {
+      "type": "array",
+      "minItems": 2,
+      "items": { "enum": ["BI-FAST", "QRIS"] }
+    },
+    "fault": {
+      "anyOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["code", "lineNumber", "chunkIndex", "reason"],
+          "properties": {
+            "code": { "const": "ERR_STREAM_INVARIANT_VIOLATION" },
+            "lineNumber": { "type": "integer", "minimum": 1 },
+            "chunkIndex": { "type": "integer", "minimum": 1 },
+            "reason": { "type": "string", "minLength": 1 }
+          }
+        }
+      ]
+    },
+    "contentDigestSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+  }
+}

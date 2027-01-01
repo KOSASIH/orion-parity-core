@@ -1,4 +1,4 @@
-name: ORION-PARITY CI (V13.0)
+name: ORION-PARITY CI (V15.0)
 
 on:
   push:
@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   verify:
-    name: Typecheck, V1-V13 Tests, SDK, Gate, Pilot, Archive, Conformance, Federation, Solvency, Shadow, Atomic, Audit Pack, Fuzzer, Polyglot Vectors, WAL, Repro Release, Self-Healer, Incidents, Live Feed, Importer, Ecosystem Bridge, Adoption Audit, Passports, Catalog, PQ Migrate & Zero-Trust Audit
+    name: Typecheck, V1-V15 Tests, CLI Suites, PQ Migrate, Zero-Trust, WASM Kernel Parity, Stream Verifier & Policy Lock
     runs-on: ubuntu-latest
 
     steps:
@@ -112,6 +112,15 @@ jobs:
 
       - name: Run V13.0 Bit-Exact Replay & Zero-Trust Offline Auditor
         run: pnpm run audit:zerotrust
+
+      - name: Verify V15.0 Deterministic WASM Kernel Parity
+        run: pnpm run kernel:parity
+
+      - name: Verify V15.0 Streaming Large-Archive Verifier (op-stream-audit/15.0)
+        run: pnpm run stream:verify
+
+      - name: Enforce V15.0 Immutable Policy Lock
+        run: pnpm run policy:lock
 
       - name: Run CLI simulation smoke check
         run: pnpm run sandbox:simulate -- --amount-micro-pi=1000000 --transition=CB_TO_NCB --currency=IDR

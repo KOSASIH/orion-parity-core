@@ -60,7 +60,10 @@ Sovereign Dual-Clearing Substrate (**SDCS-Ω / ORION-PARITY**) — deterministic
 | `packages/pq-migrator` | V13.0 PQ | Simulation-only crypto-agile migrator (`ED25519_SIM` → `HYBRID_ED25519_ML_DSA_65_SIM` → `ML_DSA_65_SIM`) emitting `op-attest-v13/13.0` with non-downgrade and `3-of-5` quorum enforcement |
 | `packages/transcript-replay` | V13.0 Replay | Bit-exact genesis-to-head `BigInt` state-machine replay verifier flagging any `1n` μPI or taint edit with `ERR_REPLAY_ROOT_DIVERGENCE` |
 | `packages/zerotrust-verifier` | V13.0 Audit | Zero-network offline auditor scanning raw `V1.0–V13.0` JSON bytes for `aiDirectSigning === false`, zero floats, taint monotonicity, reserve gate, and quorum separation |
-| `web/` & `src/` | UI (V13.0) | Responsive React + TypeScript + Tailwind CSS app with 5 collapsible domains, 42 views, provenance badges, `EN/ID`, `USD/IDR` live/fallback FX toggle, `AUDITOR` lock, and lossless `v1`–`v12` → `v13` migration |
+| `packages/wasm-kernel-adapter` | V15.0 Kernel | SHA-256 pinned, zero-float integer WebAssembly kernel (`i64`/`i32`) verified bit-for-bit against TypeScript `BigInt` (`parity-diode`, `PEG_USD_MICRO`, `MIN_RESERVE_BPS`) |
+| `packages/stream-verifier` | V15.0 Stream | Bounded-memory NDJSON / `op-capsule/14.0` / WAL chunked stream auditor (`op-stream-audit/15.0`) aborting on exact offending line and chunk |
+| `packages/policy-lock` | V15.0 Policy | Immutable invariant guard blocking lowered `MIN_RESERVE_BPS`, altered `PEG_USD_MICRO`, AI signing, `NCB -> CB` promotion, and `BI-FAST` / `QRIS` mixing |
+| `web/` & `src/` | UI (V15.0) | Responsive React + TypeScript + Tailwind CSS app with 5 collapsible domains, 45 views, provenance badges, `EN/ID`, `USD/IDR` live/fallback FX toggle, `AUDITOR` lock, and lossless `v1`–`v14` → `v15` migration |
 
 ## Commands
 
@@ -97,6 +100,9 @@ pnpm run passport:verify
 pnpm run catalog:check
 pnpm run pq:migrate
 pnpm run audit:zerotrust
+pnpm run kernel:parity
+pnpm run stream:verify
+pnpm run policy:lock
 pnpm run sandbox:simulate -- --amount-micro-pi=1000000 --transition=CB_TO_NCB --currency=IDR
 pnpm run web:build
 ```

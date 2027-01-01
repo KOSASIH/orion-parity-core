@@ -79,6 +79,9 @@ const mathPackageDirs = [
   "packages/pq-migrator/src",
   "packages/transcript-replay/src",
   "packages/zerotrust-verifier/src",
+  "packages/wasm-kernel-adapter/src",
+  "packages/stream-verifier/src",
+  "packages/policy-lock/src",
 ];
 
 const mathPackageSources = [

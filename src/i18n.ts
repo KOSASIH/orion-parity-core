@@ -31,6 +31,7 @@ export interface UiCopy {
   readonly navTitleV11: string;
   readonly navTitleV12: string;
   readonly navTitleV13: string;
+  readonly navTitleV15: string;
   readonly domainTitles: readonly string[];
   readonly footerNote: string;
   readonly summaryAmountLabel: string;
@@ -51,12 +52,12 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "Illustrative simulation only. Code does not force external exchanges or central banks to honor PEG_USD_MICRO. Fiat payout envelopes are blocked whenever reserve coverage is below 10,000 bps (100.00%).",
     auditorBanner:
       "AUDITOR read-only mode is active. All state-mutating controls are disabled in both UI and event handlers.",
-    brandSubtitle: "SDCS-Ω Substrate · V13.0",
+    brandSubtitle: "SDCS-Ω Substrate · V15.0",
     roleOperator: "Operator",
     roleAuditor: "Auditor",
     resetSandbox: "Reset",
     rollbackSnapshot: "Export Rollback JSON",
-    migratedNotice: "Migrated losslessly to v13",
+    migratedNotice: "Migrated losslessly to v15",
     navSections: [
       "01. ZK-MLN Lineage",
       "02. Parity Diode",
@@ -100,6 +101,9 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "40. PQ Envelope Migrator",
       "41. Full-System Replay",
       "42. Zero-Trust Auditor",
+      "43. WASM Kernel Parity",
+      "44. Stream Archive Verifier",
+      "45. Immutable Policy Lock",
     ],
     navTitleV1: "Core Layers (V1.0)",
     navTitleV2: "Verification Suite (V2.0)",
@@ -114,12 +118,13 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
     navTitleV11: "Ecosystem Interop (V11.0)",
     navTitleV12: "Passports, Catalog & Spec (V12.0)",
     navTitleV13: "PQ, Replay & Zero-Trust (V13.0)",
+    navTitleV15: "Kernel, Stream & Policy (V15.0)",
     domainTitles: [
       "Core Clearing & Ledger",
       "Verification & Solvency",
       "Pilot, Federation & Routing",
       "Recovery, Audit & Incidents",
-      "Ecosystem, PQ & Zero-Trust",
+      "Ecosystem, PQ & Kernel",
     ],
     footerNote: "KOSASIH · Kuningan, West Java · Apache-2.0",
     summaryAmountLabel: "Active Clearing Amount",
@@ -172,6 +177,9 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "Crypto-Agile PQ Envelope Migrator (op-attest-v13/13.0)",
       "Bit-Exact Full-System Replay Verifier",
       "Zero-Trust Offline Bundle Auditor",
+      "Deterministic WASM Kernel Parity Lab",
+      "Streaming Large-Archive Verifier (op-stream-audit/15.0)",
+      "Immutable Policy Lock Console",
     ],
     layerDescs: [
       "Constructs domain-separated SHA-256 Merkle trees separating CB and NCB origin classes while blinding raw user identifiers.",
@@ -216,6 +224,9 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "Transition sandbox envelopes from ED25519_SIM to HYBRID_ED25519_ML_DSA_65_SIM and ML_DSA_65_SIM with explicit simulation labeling, non-downgrade enforcement, and 3-of-5 human/hardware quorum checks.",
       "Replay a full genesis-to-head BigInt transcript across CB clearing, bridge imports, reserve cliffs, NCB exchange hops, and WAL checkpoints; inject a 1n μPI edit or stripped taint to trigger ERR_REPLAY_ROOT_DIVERGENCE.",
       "Paste or load any exported V1.0–V13.0 JSON bundle and run all 7 zero-trust offline audit checks (zero network requests, no float literals, strict aiDirectSigning: false, taint monotonicity, reserve gate, and quorum).",
+      "Execute identical CB/NCB and integer BigInt test vectors across the SHA-256 pinned WebAssembly kernel and reference TypeScript engine, inspecting module digest and zero-float opcode scan results.",
+      "Stream NDJSON, op-capsule/14.0-shaped archives, or WAL logs chunk by chunk with bounded carry memory, tracking running CB/NCB totals, taint count, and exact abort line numbers on any invariant fault.",
+      "Test proposed policy diffs (such as lowering MIN_RESERVE_BPS to 9,999 bps, enabling automated AI signing, allowing NCB-to-CB promotion, or merging BI-FAST/QRIS rails) and inspect deterministic ERR_POLICY_LOCK_VIOLATION blocks.",
     ],
   },
   ID: {
@@ -224,12 +235,12 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "Hanya simulasi ilustratif. Kode ini tidak memaksa bursa eksternal atau bank sentral mengakui PEG_USD_MICRO. Amplop pembayaran fiat diblokir jika cakupan cadangan di bawah 10.000 bps (100,00%).",
     auditorBanner:
       "Mode baca-saja AUDITOR aktif. Seluruh kontrol pengubah status dinonaktifkan pada antarmuka maupun event handler.",
-    brandSubtitle: "Substrat SDCS-Ω · V13.0",
+    brandSubtitle: "Substrat SDCS-Ω · V15.0",
     roleOperator: "Operator",
     roleAuditor: "Auditor",
     resetSandbox: "Atur Ulang",
     rollbackSnapshot: "Ekspor JSON Rollback",
-    migratedNotice: "Dimigrasikan ke v13",
+    migratedNotice: "Dimigrasikan ke v15",
     navSections: [
       "01. Silsilah ZK-MLN",
       "02. Dioda Paritas",
@@ -273,6 +284,9 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "40. Migrator Amplop PQ",
       "41. Replay Sistem Penuh",
       "42. Auditor Zero-Trust",
+      "43. Paritas Kernel WASM",
+      "44. Verifier Arsip Streaming",
+      "45. Kunci Kebijakan Imutabel",
     ],
     navTitleV1: "Lapisan Inti (V1.0)",
     navTitleV2: "Rangkaian Verifikasi (V2.0)",
@@ -287,12 +301,13 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
     navTitleV11: "Interoperabilitas Ekosistem (V11.0)",
     navTitleV12: "Paspor, Katalog & Spek (V12.0)",
     navTitleV13: "PQ, Replay & Zero-Trust (V13.0)",
+    navTitleV15: "Kernel, Stream & Kebijakan (V15.0)",
     domainTitles: [
       "Kliring Inti & Buku Besar",
       "Verifikasi & Solvensi",
       "Pilot, Federasi & Routing",
       "Pemulihan, Audit & Insiden",
-      "Ekosistem, PQ & Zero-Trust",
+      "Ekosistem, PQ & Kernel",
     ],
     footerNote: "KOSASIH · Kuningan, Jawa Barat · Apache-2.0",
     summaryAmountLabel: "Nominal Kliring Aktif",
@@ -345,6 +360,9 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "Migrator Amplop PQ Kripto-Lincah (op-attest-v13/13.0)",
       "Verifier Replay Sistem Penuh Bit-Eksak",
       "Auditor Bundel Luring Zero-Trust",
+      "Lab Paritas Kernel WASM Deterministik",
+      "Verifier Arsip Besar Streaming (op-stream-audit/15.0)",
+      "Konsol Kunci Kebijakan Imutabel",
     ],
     layerDescs: [
       "Membangun pohon Merkle SHA-256 terpisah-domain yang membedakan asal CB dan NCB tanpa mengekspos identitas asli pengguna.",
@@ -389,6 +407,9 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "Transisikan amplop sandbox dari ED25519_SIM ke HYBRID_ED25519_ML_DSA_65_SIM dan ML_DSA_65_SIM dengan label simulasi eksplisit, larangan downgrade, dan cek kuorum manusia/perangkat keras 3-dari-5.",
       "Putar ulang transkrip BigInt penuh dari genesis ke head lintas kliring CB, impor jembatan, jurang cadangan, hop bursa NCB, dan checkpoint WAL; suntik edit 1n μPI atau hapus taint untuk memicu ERR_REPLAY_ROOT_DIVERGENCE.",
       "Tempel atau muat bundel JSON ekspor V1.0–V13.0 dan jalankan seluruh 7 pemeriksaan audit luring zero-trust (nol permintaan jaringan, nol float, aiDirectSigning: false ketat, monotonisitas taint, gerbang cadangan, dan kuorum).",
+      "Jalankan vektor uji CB/NCB dan BigInt integer identik pada modul WebAssembly ber-pin SHA-256 dan mesin referensi TypeScript, lengkap dengan inspeksi digest modul dan hasil pindaian opcode nol-float.",
+      "Alirkan log NDJSON, arsip op-capsule/14.0, atau log WAL per potongan dengan memori terbatas, pantau total CB/NCB berjalan, jumlah taint, dan nomor baris gagal tepat saat invarian dilanggar.",
+      "Uji usulan diff kebijakan (seperti menurunkan MIN_RESERVE_BPS ke 9.999 bps, mengaktifkan penandatanganan AI otomatis, mengizinkan promosi NCB ke CB, atau mencampur rel BI-FAST/QRIS) dan tinjau pemblokiran ERR_POLICY_LOCK_VIOLATION deterministik.",
     ],
   },
 };
