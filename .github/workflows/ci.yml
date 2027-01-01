@@ -1,4 +1,4 @@
-name: ORION-PARITY CI (V18.0)
+name: ORION-PARITY CI (V20.0)
 
 on:
   push:
@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   verify:
-    name: Typecheck, V1-V18 Tests, CLI Suites, Web Build & Smoke Check
+    name: Typecheck, V1-V20 Tests, CLI Suites, Web Build, Bundle Audit & Smoke Check
     runs-on: ubuntu-latest
 
     steps:
@@ -61,10 +61,10 @@ jobs:
       - name: Strict TypeScript typecheck
         run: pnpm run typecheck
 
-      - name: Run V1.0 through V18.0 tests
+      - name: Run V1.0 through V20.0 tests
         run: pnpm run test
 
-      - name: Run V1.0 through V18.0 CLI verification suites (collect all failures)
+      - name: Run V1.0 through V20.0 CLI verification suites (collect all failures)
         shell: bash
         run: |
           FAILURES=()
@@ -132,6 +132,11 @@ jobs:
           run_script freeze:check
           run_script archive:scrub
           run_script contrib:verify
+          run_script schema:diff
+          run_script pr:gate
+          run_script release:notes
+          run_script lockfile:audit
+          run_script catalog:index
           run_script sandbox:simulate --amount-micro-pi=1000000 --transition=CB_TO_NCB --currency=IDR
 
           if [ "${#FAILURES[@]}" -gt 0 ]; then
@@ -141,6 +146,9 @@ jobs:
 
       - name: Build web command center
         run: pnpm run web:build
+
+      - name: Audit compiled client bundle hygiene
+        run: pnpm run bundle:audit
 
       - name: Run offline-safe deployment smoke verification
         run: pnpm run deploy:smoke --local-dist

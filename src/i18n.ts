@@ -35,6 +35,8 @@ export interface UiCopy {
   readonly navTitleV16: string;
   readonly navTitleV17: string;
   readonly navTitleV18: string;
+  readonly navTitleV19: string;
+  readonly navTitleV20: string;
   readonly domainTitles: readonly string[];
   readonly footerNote: string;
   readonly summaryAmountLabel: string;
@@ -55,12 +57,12 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "Illustrative simulation only. Code does not force external exchanges or central banks to honor PEG_USD_MICRO. Fiat payout envelopes are blocked whenever reserve coverage is below 10,000 bps (100.00%).",
     auditorBanner:
       "AUDITOR read-only mode is active. All state-mutating controls are disabled in both UI and event handlers.",
-    brandSubtitle: "SDCS-Ω Substrate · V18.0",
+    brandSubtitle: "SDCS-Ω Substrate · V20.0",
     roleOperator: "Operator",
     roleAuditor: "Auditor",
     resetSandbox: "Reset",
     rollbackSnapshot: "Export Rollback JSON",
-    migratedNotice: "Migrated losslessly to v18",
+    migratedNotice: "Migrated losslessly to v20",
     navSections: [
       "01. ZK-MLN Lineage",
       "02. Parity Diode",
@@ -115,6 +117,10 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "51. Cold Archive Scrubber",
       "52. Deployment Smoke Monitor",
       "53. Contributor Fixture Harness",
+      "54. Schema Diff & PR Gate",
+      "55. Release Notes Compiler",
+      "56. Supply-Chain & Bundle Auditor",
+      "57. Canonical Repository Index",
     ],
     navTitleV1: "Core Layers (V1.0)",
     navTitleV2: "Verification Suite (V2.0)",
@@ -133,6 +139,8 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
     navTitleV16: "DTN, Clock & Merge (V16.0)",
     navTitleV17: "Bridge, Freeze & Archive (V17.0)",
     navTitleV18: "Deploy Smoke & Harness (V18.0)",
+    navTitleV19: "Schema Diff & Release (V19.0)",
+    navTitleV20: "Supply-Chain & Index (V20.0)",
     domainTitles: [
       "Core Clearing & Ledger",
       "Verification & Solvency",
@@ -202,6 +210,10 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "Long-Horizon Cold Archive Scrubber (op-cold-archive/17.0)",
       "Deployment & Header Integrity Monitor (op-deploy-smoke/18.0)",
       "Contributor Fixture Harness (examples/bridge-*.json)",
+      "Schema Diff & PR Sandbox Gate (op-pr-gate/19.0)",
+      "Deterministic Release Notes Compiler (EN / ID)",
+      "Supply-Chain & Bundle Hygiene Auditor (V20.0)",
+      "Canonical Repository Index (op-index/20.0)",
     ],
     layerDescs: [
       "Constructs domain-separated SHA-256 Merkle trees separating CB and NCB origin classes while blinding raw user identifiers.",
@@ -257,6 +269,10 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "Scrub multi-version archive bundles (1.0–17.0) offline, simulate a single flipped character in an archived epoch, and export a digest-verified op-cold-archive/17.0 scrub report JSON.",
       "Inspect active runtime boundary flags (SIMULATION / SANDBOX, AI_DIRECT_SIGNING = false), run a read-only check against https://orion-parity-core.vercel.app (honest UNAVAILABLE offline/CORS), and export a digest-verified op-deploy-smoke/18.0 report.",
       "Drag-and-drop or select any examples/bridge-*.json fixture, validate schema compliance, decimal/rail separation, and CB -> NCB diode outcomes, and copy a ready-to-paste PR verification checklist.",
+      "Compare baseline vs. candidate Draft 2020-12 JSON Schema revisions, simulate breaking removals or loosened aiDirectSigning guards, verify all bridge-*.json fixtures with JSON pointers, and export op-pr-gate/19.0 JSON.",
+      "Compile byte-identical English and Indonesian Markdown release notes strictly from verified repository schemas, fixture inventories, locked constants, and the op-capsule/14.0 SHA-256 digest.",
+      "Paste or load pnpm-lock.yaml content and inspect workspace manifests and client bundle hygiene using pure BigInt byte accounting, blocking insecure http:// sources, wildcard ranges, and leaked keys.",
+      "Browse, search, and export the deterministic lexicographically sorted SHA-256 index (op-index/20.0) of active workspace packages, Draft 2020-12 JSON Schemas, and examples/bridge-*.json fixtures.",
     ],
   },
   ID: {
@@ -265,12 +281,12 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "Hanya simulasi ilustratif. Kode ini tidak memaksa bursa eksternal atau bank sentral mengakui PEG_USD_MICRO. Amplop pembayaran fiat diblokir jika cakupan cadangan di bawah 10.000 bps (100,00%).",
     auditorBanner:
       "Mode baca-saja AUDITOR aktif. Seluruh kontrol pengubah status dinonaktifkan pada antarmuka maupun event handler.",
-    brandSubtitle: "Substrat SDCS-Ω · V18.0",
+    brandSubtitle: "Substrat SDCS-Ω · V20.0",
     roleOperator: "Operator",
     roleAuditor: "Auditor",
     resetSandbox: "Atur Ulang",
     rollbackSnapshot: "Ekspor JSON Rollback",
-    migratedNotice: "Dimigrasikan ke v18",
+    migratedNotice: "Dimigrasikan ke v20",
     navSections: [
       "01. Silsilah ZK-MLN",
       "02. Dioda Paritas",
@@ -325,6 +341,10 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "51. Scrubber Arsip Dingin",
       "52. Monitor Uji Asap Deploy",
       "53. Harness Fixture Kontributor",
+      "54. Diff Skema & Gate PR",
+      "55. Kompilator Catatan Rilis",
+      "56. Auditor Rantai Pasok & Bundel",
+      "57. Indeks Repositori Kanonis",
     ],
     navTitleV1: "Lapisan Inti (V1.0)",
     navTitleV2: "Rangkaian Verifikasi (V2.0)",
@@ -343,6 +363,8 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
     navTitleV16: "DTN, Jam & Replika (V16.0)",
     navTitleV17: "Jembatan, Freeze & Arsip (V17.0)",
     navTitleV18: "Uji Asap Deploy & Harness (V18.0)",
+    navTitleV19: "Diff Skema & Rilis (V19.0)",
+    navTitleV20: "Rantai Pasok & Indeks (V20.0)",
     domainTitles: [
       "Kliring Inti & Buku Besar",
       "Verifikasi & Solvensi",
@@ -412,6 +434,10 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "Scrubber Arsip Dingin Jangka Panjang (op-cold-archive/17.0)",
       "Monitor Integritas Deployment & Header (op-deploy-smoke/18.0)",
       "Harness Fixture Kontributor (examples/bridge-*.json)",
+      "Diff Skema & Gate Sandbox PR (op-pr-gate/19.0)",
+      "Kompilator Catatan Rilis Deterministik (EN / ID)",
+      "Auditor Rantai Pasok & Kebersihan Bundel (V20.0)",
+      "Indeks Repositori Kanonis (op-index/20.0)",
     ],
     layerDescs: [
       "Membangun pohon Merkle SHA-256 terpisah-domain yang membedakan asal CB dan NCB tanpa mengekspos identitas asli pengguna.",
@@ -467,6 +493,10 @@ export const COPY: Readonly<Record<LanguageCode, UiCopy>> = {
       "Pindai bundel arsip multi-versi (1.0–17.0) secara luring, simulasikan perubahan satu karakter pada epoch lama, dan ekspor laporan scrub op-cold-archive/17.0 terverifikasi digest.",
       "Periksa penanda batas runtime aktif (SIMULATION / SANDBOX, AI_DIRECT_SIGNING = false), jalankan uji baca-saja ke https://orion-parity-core.vercel.app (status UNAVAILABLE jujur saat luring/CORS), dan ekspor laporan op-deploy-smoke/18.0.",
       "Seret atau pilih fixture examples/bridge-*.json, validasi kepatuhan skema, pemisahan desimal/rel, dan hasil dioda CB -> NCB, lalu salin checklist verifikasi PR siap tempel.",
+      "Bandingkan revisi skema JSON Draft 2020-12 baseline vs. kandidat, simulasikan penghapusan field atau pelonggaran aiDirectSigning, verifikasi fixture bridge-*.json dengan pointer JSON, dan ekspor op-pr-gate/19.0.",
+      "Kompilasi catatan rilis Markdown Inggris dan Indonesia yang identik byte langsung dari skema repositori terverifikasi, daftar fixture, konstanta terkunci, dan digest SHA-256 op-capsule/14.0.",
+      "Tempel atau muat pnpm-lock.yaml dan periksa manifes workspace serta kebersihan bundel klien memakai akuntansi byte BigInt murni untuk memblokir sumber http://, rentang wildcard, dan kunci bocor.",
+      "Jelajahi, saring, dan ekspor indeks SHA-256 deterministik terurut leksikografis (op-index/20.0) berisi paket workspace aktif, skema JSON Draft 2020-12, dan fixture examples/bridge-*.json.",
     ],
   },
 };

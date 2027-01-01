@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://orion-parity.org/schemas/op-pr-gate-19.0.schema.json",
+  "title": "ORION-PARITY PR Sandbox & Compatibility Gate Report (op-pr-gate/19.0)",
+  "description": "Digest-verified V19.0 report combining JSON Schema backward-compatibility diff checks, contributor bridge fixture verification with JSON pointer diagnostics, conformance suite status, and immutable policy lock verification.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "mode",
+    "aiDirectSigning",
+    "overallStatus",
+    "schemaDiff",
+    "fixturesChecked",
+    "fixturesPassed",
+    "fixturesFailed",
+    "fixtureResults",
+    "conformanceStatus",
+    "policyLocked",
+    "contentDigestSha256"
+  ],
+  "properties": {
+    "schema": { "const": "op-pr-gate/19.0" },
+    "mode": { "const": "SIMULATION / SANDBOX" },
+    "aiDirectSigning": { "const": false },
+    "overallStatus": { "enum": ["PASS", "FAIL"] },
+    "schemaDiff": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemasChecked", "breakingCount", "additiveCount", "passed", "findings"],
+      "properties": {
+        "schemasChecked": { "type": "integer", "minimum": 0 },
+        "breakingCount": { "type": "integer", "minimum": 0 },
+        "additiveCount": { "type": "integer", "minimum": 0 },
+        "passed": { "type": "boolean" },
+        "findings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["code", "schemaName", "jsonPointer", "severity", "message"],
+            "properties": {
+              "code": {
+                "enum": [
+                  "ERR_SCHEMA_BREAKING_REMOVED_FIELD",
+                  "ERR_SCHEMA_BREAKING_TYPE_CHANGE",
+                  "ERR_SCHEMA_BREAKING_NEW_REQUIRED",
+                  "ERR_SCHEMA_GUARD_LOOSENED",
+                  "INFO_SCHEMA_ADDITIVE_OPTIONAL"
+                ]
+              },
+              "schemaName": { "type": "string", "minLength": 1 },
+              "jsonPointer": { "type": "string", "minLength": 1 },
+              "severity": { "enum": ["BREAKING", "ADDITIVE"] },
+              "message": { "type": "string", "minLength": 1 }
+            }
+          }
+        }
+      }
+    },
+    "fixturesChecked": { "type": "integer", "minimum": 0 },
+    "fixturesPassed": { "type": "integer", "minimum": 0 },
+    "fixturesFailed": { "type": "integer", "minimum": 0 },
+    "fixtureResults": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["fileName", "profile", "passed", "entriesChecked", "errors"],
+        "properties": {
+          "fileName": { "type": "string", "minLength": 1 },
+          "profile": { "type": "string", "minLength": 1 },
+          "passed": { "type": "boolean" },
+          "entriesChecked": { "type": "integer", "minimum": 0 },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["fileName", "jsonPointer", "code", "message"],
+              "properties": {
+                "fileName": { "type": "string", "minLength": 1 },
+                "jsonPointer": { "type": "string", "minLength": 1 },
+                "code": { "type": "string", "minLength": 1 },
+                "message": { "type": "string", "minLength": 1 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "conformanceStatus": { "enum": ["CONFORMANT", "NON_CONFORMANT"] },
+    "policyLocked": { "type": "boolean" },
+    "contentDigestSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+  }
+}

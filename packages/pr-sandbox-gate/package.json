@@ -1,0 +1,16 @@
+{
+  "name": "@orion-parity/pr-sandbox-gate",
+  "version": "19.0.0",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@orion-parity/shared": "workspace:*",
+    "@orion-parity/ecosystem-bridge": "workspace:*",
+    "@orion-parity/conformance-suite": "workspace:*",
+    "@orion-parity/policy-lock": "workspace:*",
+    "@orion-parity/schema-diff-gate": "workspace:*"
+  }
+}

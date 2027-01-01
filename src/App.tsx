@@ -2,8 +2,8 @@
  * @license Apache-2.0
  * Copyright 2026 KOSASIH (kosasihg88@gmail.com) — Kuningan, West Java, Indonesia
  *
- * ORION-PARITY Command Center V18.0 — Sovereign Dual-Clearing Substrate (SDCS-Ω)
- * Connects all V1.0–V18.0 pure-TypeScript packages into one unified web app.
+ * ORION-PARITY Command Center V20.0 — Sovereign Dual-Clearing Substrate (SDCS-Ω)
+ * Connects all V1.0–V20.0 pure-TypeScript packages into one unified web app.
  */
 
 import { useEffect, useMemo, useState } from "react";
@@ -50,13 +50,15 @@ import {
 import { executeTranscriptReplay } from "../packages/transcript-replay/src/index.ts";
 import { COPY } from "./i18n.ts";
 import {
-  createDefaultPersistedStateV18,
-  exportV17RollbackSnapshot,
+  createDefaultPersistedStateV20,
+  exportV19RollbackSnapshot,
   hydrateDiodeToken,
-  loadPersistedStateV18,
-  type PersistedOrionStateV18,
-  savePersistedStateV18,
+  loadPersistedStateV20,
+  type PersistedOrionStateV20,
+  savePersistedStateV20,
+  type SchemaDiffFaultMode,
   serializeDiodeToken,
+  type SupplyChainPreset,
   type StoredFederationLeg,
   type StoredPilotConfig,
   type StoredPilotState,
@@ -115,6 +117,10 @@ import { FreezeGovernorWorkbench } from "./components/FreezeGovernorWorkbench.ts
 import { ColdArchiveScrubWorkbench } from "./components/ColdArchiveScrubWorkbench.tsx";
 import { DeploySmokeWorkbench } from "./components/DeploySmokeWorkbench.tsx";
 import { ContributorHarnessWorkbench } from "./components/ContributorHarnessWorkbench.tsx";
+import { SchemaDiffPrGateWorkbench } from "./components/SchemaDiffPrGateWorkbench.tsx";
+import { ReleaseNotesWorkbench } from "./components/ReleaseNotesWorkbench.tsx";
+import { SupplyChainAuditorWorkbench } from "./components/SupplyChainAuditorWorkbench.tsx";
+import { CatalogIndexWorkbench } from "./components/CatalogIndexWorkbench.tsx";
 import { ProvenanceBadge } from "./components/ProvenanceBadge.tsx";
 
 const NAV_DOMAINS: ReadonlyArray<{ readonly indices: readonly number[] }> = [
@@ -122,12 +128,12 @@ const NAV_DOMAINS: ReadonlyArray<{ readonly indices: readonly number[] }> = [
   { indices: [6, 7, 8, 15, 16, 21, 22, 23] },
   { indices: [9, 10, 11, 12, 13, 14, 17, 18, 19] },
   { indices: [20, 24, 25, 26, 27, 28, 29] },
-  { indices: [30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52] },
+  { indices: [30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56] },
 ];
 
 export default function App() {
-  const [state, setState] = useState<PersistedOrionStateV18>(() =>
-    loadPersistedStateV18()
+  const [state, setState] = useState<PersistedOrionStateV20>(() =>
+    loadPersistedStateV20()
   );
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [openDomains, setOpenDomains] = useState<Record<number, boolean>>({
@@ -139,7 +145,7 @@ export default function App() {
   });
 
   useEffect(() => {
-    savePersistedStateV18(state);
+    savePersistedStateV20(state);
   }, [state]);
 
   const copy = COPY[state.language];
@@ -286,12 +292,12 @@ export default function App() {
   const handleExportRollbackSnapshot = () => {
     const json =
       state.priorSnapshotJson ??
-      JSON.stringify(exportV17RollbackSnapshot(state), null, 2);
+      JSON.stringify(exportV19RollbackSnapshot(state), null, 2);
     const blob = new Blob([json], { type: "application/json;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `orion-parity-rollback-from-v18.json`;
+    a.download = `orion-parity-rollback-from-v20.json`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -299,7 +305,7 @@ export default function App() {
   // Mutating handlers (ALL guarded internally when auditorMode is true)
   const handleResetSandbox = () => {
     if (state.auditorMode) return;
-    const fresh = createDefaultPersistedStateV18();
+    const fresh = createDefaultPersistedStateV20();
     setState({
       ...fresh,
       language: state.language,
@@ -522,7 +528,7 @@ export default function App() {
   };
 
   const handleUpdateHealerSignals = (
-    healerSignals: PersistedOrionStateV18["healerSignals"]
+    healerSignals: PersistedOrionStateV20["healerSignals"]
   ) => {
     if (state.auditorMode) return;
     setState((prev) => ({ ...prev, healerSignals }));
@@ -690,6 +696,26 @@ export default function App() {
     setState((prev) => ({ ...prev, selectedContributorFixture }));
   };
 
+  const handleChangeSchemaDiffFaultMode = (schemaDiffFaultMode: SchemaDiffFaultMode) => {
+    if (state.auditorMode) return;
+    setState((prev) => ({ ...prev, schemaDiffFaultMode }));
+  };
+
+  const handleChangeReleaseNotesLang = (releaseNotesLang: LanguageCode) => {
+    if (state.auditorMode) return;
+    setState((prev) => ({ ...prev, releaseNotesLang }));
+  };
+
+  const handleChangeSupplyChainPreset = (supplyChainPreset: SupplyChainPreset) => {
+    if (state.auditorMode) return;
+    setState((prev) => ({ ...prev, supplyChainPreset }));
+  };
+
+  const handleChangeCatalogIndexQuery = (catalogIndexQuery: string) => {
+    if (state.auditorMode) return;
+    setState((prev) => ({ ...prev, catalogIndexQuery }));
+  };
+
   const activeTitle = copy.layerTitles[state.activeTab] ?? copy.layerTitles[0];
   const activeDesc = copy.layerDescs[state.activeTab] ?? copy.layerDescs[0];
   const activeProvenanceLabel =
@@ -699,7 +725,9 @@ export default function App() {
           state.activeTab === 33 ||
           state.activeTab === 41 ||
           state.activeTab === 43 ||
-          state.activeTab === 52
+          state.activeTab === 52 ||
+          state.activeTab === 53 ||
+          state.activeTab === 55
         ? "USER_IMPORTED_FILE"
         : "SANDBOX_DETERMINISTIC";
 
@@ -1519,6 +1547,45 @@ export default function App() {
                   auditorMode={state.auditorMode}
                   selectedFixture={state.selectedContributorFixture}
                   onSelectFixture={handleSelectContributorFixture}
+                  copyLabel={copy.copyPayload}
+                  copiedLabel={copy.copied}
+                  downloadLabel={copy.downloadJson}
+                />
+              )}
+              {state.activeTab === 53 && (
+                <SchemaDiffPrGateWorkbench
+                  language={state.language}
+                  auditorMode={state.auditorMode}
+                  faultMode={state.schemaDiffFaultMode}
+                  onChangeFaultMode={handleChangeSchemaDiffFaultMode}
+                  downloadLabel={copy.downloadJson}
+                />
+              )}
+              {state.activeTab === 54 && (
+                <ReleaseNotesWorkbench
+                  language={state.language}
+                  auditorMode={state.auditorMode}
+                  notesLang={state.releaseNotesLang}
+                  onChangeNotesLang={handleChangeReleaseNotesLang}
+                  copyLabel={copy.copyPayload}
+                  copiedLabel={copy.copied}
+                />
+              )}
+              {state.activeTab === 55 && (
+                <SupplyChainAuditorWorkbench
+                  language={state.language}
+                  auditorMode={state.auditorMode}
+                  preset={state.supplyChainPreset}
+                  onChangePreset={handleChangeSupplyChainPreset}
+                  downloadLabel={copy.downloadJson}
+                />
+              )}
+              {state.activeTab === 56 && (
+                <CatalogIndexWorkbench
+                  language={state.language}
+                  auditorMode={state.auditorMode}
+                  searchQuery={state.catalogIndexQuery}
+                  onChangeQuery={handleChangeCatalogIndexQuery}
                   copyLabel={copy.copyPayload}
                   copiedLabel={copy.copied}
                   downloadLabel={copy.downloadJson}

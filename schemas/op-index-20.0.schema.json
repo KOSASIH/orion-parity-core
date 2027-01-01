@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://orion-parity.org/schemas/op-index-20.0.schema.json",
+  "title": "ORION-PARITY Canonical Repository Catalog Index (op-index/20.0)",
+  "description": "Deterministic Draft 2020-12 JSON Schema validating canonical V20.0 repository indexes across actual workspace packages, Draft 2020-12 schemas, and examples/bridge-*.json fixtures.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "mode",
+    "aiDirectSigning",
+    "constants",
+    "packageCount",
+    "schemaCount",
+    "fixtureCount",
+    "packages",
+    "schemas",
+    "fixtures",
+    "capsuleDigestSha256",
+    "contentDigestSha256"
+  ],
+  "properties": {
+    "schema": { "const": "op-index/20.0" },
+    "mode": { "const": "SIMULATION / SANDBOX" },
+    "aiDirectSigning": { "const": false },
+    "constants": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "microScale",
+        "pegUsdMicro",
+        "defaultUsdIdrRate",
+        "minReserveBps",
+        "decoupledRails"
+      ],
+      "properties": {
+        "microScale": { "const": "1000000" },
+        "pegUsdMicro": { "const": "314159000000" },
+        "defaultUsdIdrRate": { "const": "16000" },
+        "minReserveBps": { "const": "10000" },
+        "decoupledRails": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "packageCount": { "type": "integer", "minimum": 0 },
+    "schemaCount": { "type": "integer", "minimum": 0 },
+    "fixtureCount": { "type": "integer", "minimum": 0 },
+    "packages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["dirName", "name", "version", "manifestSha256"],
+        "properties": {
+          "dirName": { "type": "string", "minLength": 1 },
+          "name": { "type": "string", "minLength": 1 },
+          "version": { "type": "string", "minLength": 1 },
+          "manifestSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+        }
+      }
+    },
+    "schemas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["fileName", "path", "sha256"],
+        "properties": {
+          "fileName": { "type": "string", "minLength": 1 },
+          "path": { "type": "string", "minLength": 1 },
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+        }
+      }
+    },
+    "fixtures": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["fileName", "path", "sha256"],
+        "properties": {
+          "fileName": { "type": "string", "minLength": 1 },
+          "path": { "type": "string", "minLength": 1 },
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+        }
+      }
+    },
+    "capsuleDigestSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "contentDigestSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+  }
+}

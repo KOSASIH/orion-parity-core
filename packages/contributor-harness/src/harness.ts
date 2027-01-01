@@ -267,6 +267,139 @@ export function verifyContributorFixture(
   }
 
   const rawLegs = Array.isArray(doc.legs) ? doc.legs : [doc];
+  if (Array.isArray(doc.entries) || Array.isArray(doc.snapshots) || Array.isArray(doc.records)) {
+    let totalAmount = 0n;
+    let sawNcb = false;
+    let sawMixed = false;
+    let count = 0;
+
+    if (Array.isArray(doc.entries)) {
+      doc.entries.forEach((rawEntry, idx) => {
+        count += 1;
+        if (rawEntry === null || typeof rawEntry !== "object" || Array.isArray(rawEntry)) {
+          errors.push({ fileName: fixture.fileName, entryId: `ENTRY-${idx + 1}`, code: ERR_BRIDGE_INVALID_PAYLOAD, message: "Entry must be an object." });
+          return;
+        }
+        const entry = rawEntry as Record<string, unknown>;
+        const entryId = String(entry.id ?? `ENTRY-${idx + 1}`);
+        errors.push(...validateFixtureEntry(fixture.fileName, entry, entryId));
+        if (typeof entry.amountMicroPi === "string" && UNSIGNED_INT_RE.test(entry.amountMicroPi)) {
+          totalAmount += BigInt(entry.amountMicroPi);
+        }
+        const src = String(entry.sourceBalanceType ?? entry.sourceToken ?? "").trim();
+        const tgt = entry.targetToken !== undefined ? String(entry.targetToken).trim() : undefined;
+        if (src.toUpperCase() === "MIXED") {
+          sawMixed = true;
+          const ncbIn = typeof entry.ncbInputMicroPi === "string" && UNSIGNED_INT_RE.test(entry.ncbInputMicroPi) ? BigInt(entry.ncbInputMicroPi) : 0n;
+          if (ncbIn >= 1n) {
+            sawNcb = true;
+            if (entry.expectedClass !== "NCB") {
+              errors.push({ fileName: fixture.fileName, entryId, code: ERR_BRIDGE_INVALID_PAYLOAD, message: "Mixed batch with >= 1n NCB must expect NCB." });
+            }
+          }
+        } else if (src.length > 0 && typeof entry.amountMicroPi === "string" && UNSIGNED_INT_RE.test(entry.amountMicroPi)) {
+          const expectsPromoReject =
+            entry.expectedVerdict === "REJECT_PROMOTION_ATTEMPT" &&
+            entry.expectedError === "ERR_DIODE_IRREVERSIBLE_PROMOTION";
+          try {
+            const res = translateEcosystemPayload(profile, JSON.stringify({
+              batchId: entryId,
+              aiDirectSigning: false,
+              legs: [{
+                legId: entryId,
+                balanceType: src,
+                ...(tgt ? { targetBalanceType: tgt } : {}),
+                amountMicroPi: entry.amountMicroPi,
+                hopType: entry.crossedExternalExchange === true ? "EXTERNAL_EXCHANGE" : "INTERNAL_MERCHANT",
+              }],
+            }), { epoch: 18 });
+            if (res.finalBatchClass === "NCB") sawNcb = true;
+            const leg = res.legs[0];
+            if (expectsPromoReject) {
+              if (!leg?.promotedBlocked || leg.errorCode !== "ERR_DIODE_IRREVERSIBLE_PROMOTION") {
+                errors.push({ fileName: fixture.fileName, entryId, code: "ERR_DIODE_IRREVERSIBLE_PROMOTION", message: "Expected diode to block promotion attempt." });
+              }
+            } else if (leg?.promotedBlocked) {
+              errors.push({ fileName: fixture.fileName, entryId, code: "ERR_DIODE_IRREVERSIBLE_PROMOTION", message: res.errorMessage ?? "Promotion attempt blocked." });
+            }
+          } catch (err) {
+            errors.push({
+              fileName: fixture.fileName,
+              entryId,
+              code: err instanceof OrionParityError ? err.code : ERR_BRIDGE_INVALID_PAYLOAD,
+              message: err instanceof Error ? err.message : String(err),
+            });
+          }
+        }
+      });
+    }
+
+    if (Array.isArray(doc.snapshots)) {
+      doc.snapshots.forEach((rawSnap, idx) => {
+        count += 1;
+        if (rawSnap === null || typeof rawSnap !== "object" || Array.isArray(rawSnap)) {
+          errors.push({ fileName: fixture.fileName, entryId: `SNAP-${idx + 1}`, code: ERR_BRIDGE_INVALID_PAYLOAD, message: "Snapshot must be an object." });
+          return;
+        }
+        const snap = rawSnap as Record<string, unknown>;
+        const snapId = String(snap.id ?? `SNAP-${idx + 1}`);
+        if (isDomesticFiatRail(snap.railFormat) && snap.cryptoLedgerDecoupled !== true) {
+          errors.push({ fileName: fixture.fileName, entryId: snapId, code: ERR_CONTRIB_RAIL_MIX, message: `Domestic rail ${String(snap.railFormat)} must remain decoupled.` });
+        }
+        if (typeof snap.reserveCoverageBps === "string" && UNSIGNED_INT_RE.test(snap.reserveCoverageBps)) {
+          const cov = BigInt(snap.reserveCoverageBps);
+          const expected = cov < MIN_RESERVE_BPS ? "CIRCUIT_BREAKER_OPEN" : "OPEN";
+          if (snap.expectedGateState !== undefined && snap.expectedGateState !== expected) {
+            errors.push({ fileName: fixture.fileName, entryId: snapId, code: ERR_BRIDGE_INVALID_PAYLOAD, message: `Expected gate ${expected}, got ${String(snap.expectedGateState)}.` });
+          }
+        } else {
+          errors.push({ fileName: fixture.fileName, entryId: snapId, code: ERR_CONTRIB_MALFORMED_DECIMAL, message: "Snapshot reserveCoverageBps must be an unsigned integer string." });
+        }
+      });
+    }
+
+    if (Array.isArray(doc.records)) {
+      const fm = doc.fieldMap && typeof doc.fieldMap === "object" && !Array.isArray(doc.fieldMap) ? (doc.fieldMap as Record<string, unknown>) : null;
+      const amountField = typeof fm?.amountField === "string" ? fm.amountField : null;
+      const hopField = typeof fm?.exchangeHopField === "string" ? fm.exchangeHopField : null;
+      doc.records.forEach((rawRec, idx) => {
+        count += 1;
+        if (rawRec === null || typeof rawRec !== "object" || Array.isArray(rawRec)) {
+          errors.push({ fileName: fixture.fileName, entryId: `REC-${idx + 1}`, code: ERR_BRIDGE_INVALID_PAYLOAD, message: "Record must be an object." });
+          return;
+        }
+        const rec = rawRec as Record<string, unknown>;
+        const recId = String(rec.id ?? `REC-${idx + 1}`);
+        if (amountField && typeof rec[amountField] === "string" && UNSIGNED_INT_RE.test(String(rec[amountField]))) {
+          totalAmount += BigInt(String(rec[amountField]));
+        } else {
+          errors.push({ fileName: fixture.fileName, entryId: recId, code: ERR_CONTRIB_MALFORMED_DECIMAL, message: `Mapped amount field "${String(amountField ?? "")}" missing or malformed.` });
+        }
+        if (hopField && typeof rec[hopField] === "boolean") {
+          if (rec[hopField] === true) sawNcb = true;
+        } else {
+          errors.push({ fileName: fixture.fileName, entryId: recId, code: ERR_BRIDGE_INVALID_PAYLOAD, message: `Mapped exchange hop field "${String(hopField ?? "")}" must be boolean.` });
+        }
+      });
+    }
+
+    const finalClass: ProvenanceClass = sawNcb ? "NCB" : "CB";
+    return {
+      fileName: fixture.fileName,
+      profile,
+      batchId,
+      passed: errors.length === 0,
+      legCount: count,
+      finalBatchClass: errors.length === 0 ? finalClass : null,
+      finalDiodeState: errors.length === 0 ? (finalClass === "NCB" ? "TAINTED_EXCHANGE" : "LOCKED_INTERNAL") : null,
+      mixedBatchTaintTriggered: sawMixed,
+      totalAmountMicroPi: totalAmount.toString(10),
+      rawPayloadSha256,
+      contentDigestSha256: errors.length === 0 ? sha256Hex(canonicalJsonStringify({ fileName: fixture.fileName, profile, finalClass, totalAmount: totalAmount.toString(10), rawPayloadSha256 })) : null,
+      errors,
+    };
+  }
+
   rawLegs.forEach((rawLeg, idx) => {
     if (rawLeg === null || typeof rawLeg !== "object" || Array.isArray(rawLeg)) {
       errors.push({

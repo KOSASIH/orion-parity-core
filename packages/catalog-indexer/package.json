@@ -1,0 +1,12 @@
+{
+  "name": "@orion-parity/catalog-indexer",
+  "version": "20.0.0",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@orion-parity/shared": "workspace:*"
+  }
+}
