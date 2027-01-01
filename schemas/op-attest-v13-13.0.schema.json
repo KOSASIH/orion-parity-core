@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://orion-parity.org/schemas/op-attest-v13-13.0.schema.json",
+  "title": "ORION-PARITY Crypto-Agile Post-Quantum Attestation Envelope (op-attest-v13/13.0)",
+  "description": "Simulation-only crypto-agile attestation envelope upgrading V1.0–V12.0 digests across ED25519_SIM, HYBRID_ED25519_ML_DSA_65_SIM, and ML_DSA_65_SIM with non-downgrade enforcement, 3-of-5 human/hardware reviewer approvals, and AI_DIRECT_SIGNING locked to false.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "mode",
+    "aiDirectSigning",
+    "simulationOnly",
+    "hsmCertifiedInBrowser",
+    "simulationDisclaimer",
+    "migrationId",
+    "legacySchema",
+    "legacyDigestSha256",
+    "sourceSuite",
+    "targetSuite",
+    "sourceSuiteRank",
+    "targetSuiteRank",
+    "migratedAtIso",
+    "epoch",
+    "replayRootSha256",
+    "sourceSuiteDigestSha256",
+    "targetSuiteDigestSha256",
+    "requiredQuorum",
+    "approvedCount",
+    "reviewerSlots",
+    "domesticRailsDecoupled",
+    "contentDigestSha256"
+  ],
+  "properties": {
+    "schema": { "const": "op-attest-v13/13.0" },
+    "mode": { "const": "SIMULATION / SANDBOX" },
+    "aiDirectSigning": { "const": false },
+    "simulationOnly": { "const": true },
+    "hsmCertifiedInBrowser": { "const": false },
+    "simulationDisclaimer": { "type": "string", "minLength": 10 },
+    "migrationId": { "type": "string", "minLength": 1 },
+    "legacySchema": { "type": "string", "minLength": 1 },
+    "legacyDigestSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "sourceSuite": {
+      "enum": ["ED25519_SIM", "HYBRID_ED25519_ML_DSA_65_SIM", "ML_DSA_65_SIM"]
+    },
+    "targetSuite": {
+      "enum": ["ED25519_SIM", "HYBRID_ED25519_ML_DSA_65_SIM", "ML_DSA_65_SIM"]
+    },
+    "sourceSuiteRank": { "type": "integer", "minimum": 1, "maximum": 3 },
+    "targetSuiteRank": { "type": "integer", "minimum": 1, "maximum": 3 },
+    "migratedAtIso": { "type": "string", "minLength": 10 },
+    "epoch": { "type": "integer", "minimum": 1 },
+    "replayRootSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "sourceSuiteDigestSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "targetSuiteDigestSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "requiredQuorum": { "const": 3 },
+    "approvedCount": { "type": "integer", "minimum": 3, "maximum": 5 },
+    "reviewerSlots": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["slotId", "role", "approved", "slotDigestSha256"],
+        "properties": {
+          "slotId": { "type": "string", "minLength": 1 },
+          "role": { "type": "string", "minLength": 1 },
+          "approved": { "type": "boolean" },
+          "slotDigestSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+        }
+      }
+    },
+    "domesticRailsDecoupled": {
+      "type": "array",
+      "minItems": 2,
+      "items": { "enum": ["BI-FAST", "QRIS"] }
+    },
+    "contentDigestSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+  }
+}

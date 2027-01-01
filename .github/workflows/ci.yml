@@ -1,4 +1,4 @@
-name: ORION-PARITY CI (V12.0)
+name: ORION-PARITY CI (V13.0)
 
 on:
   push:
@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   verify:
-    name: Typecheck, V1-V12 Tests, SDK, Gate, Pilot, Archive, Conformance, Federation, Solvency, Shadow, Atomic, Audit Pack, Fuzzer, Polyglot Vectors, WAL, Repro Release, Self-Healer, Incidents, Live Feed, Importer, Ecosystem Bridge, Adoption Audit, Passports & Catalog
+    name: Typecheck, V1-V13 Tests, SDK, Gate, Pilot, Archive, Conformance, Federation, Solvency, Shadow, Atomic, Audit Pack, Fuzzer, Polyglot Vectors, WAL, Repro Release, Self-Healer, Incidents, Live Feed, Importer, Ecosystem Bridge, Adoption Audit, Passports, Catalog, PQ Migrate & Zero-Trust Audit
     runs-on: ubuntu-latest
 
     steps:
@@ -35,7 +35,7 @@ jobs:
       - name: Strict TypeScript typecheck
         run: pnpm run typecheck
 
-      - name: Run V1.0 through V12.0 invariant & property tests
+      - name: Run V1.0 through V13.0 invariant & property tests
         run: pnpm run test
 
       - name: Validate op-envelope/1.0 JSON Schema compliance
@@ -106,6 +106,12 @@ jobs:
 
       - name: Verify V12.0 Dual-Value Merchant Catalog & Open-Spec Portal
         run: pnpm run catalog:check
+
+      - name: Verify V13.0 Crypto-Agile PQ Envelope Migration (op-attest-v13/13.0)
+        run: pnpm run pq:migrate
+
+      - name: Run V13.0 Bit-Exact Replay & Zero-Trust Offline Auditor
+        run: pnpm run audit:zerotrust
 
       - name: Run CLI simulation smoke check
         run: pnpm run sandbox:simulate -- --amount-micro-pi=1000000 --transition=CB_TO_NCB --currency=IDR

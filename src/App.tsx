@@ -2,8 +2,8 @@
  * @license Apache-2.0
  * Copyright 2026 KOSASIH (kosasihg88@gmail.com) — Kuningan, West Java, Indonesia
  *
- * ORION-PARITY Command Center V12.0 — Sovereign Dual-Clearing Substrate (SDCS-Ω)
- * Connects all V1.0–V12.0 pure-TypeScript packages into one unified web app.
+ * ORION-PARITY Command Center V13.0 — Sovereign Dual-Clearing Substrate (SDCS-Ω)
+ * Connects all V1.0–V13.0 pure-TypeScript packages into one unified web app.
  */
 
 import { useEffect, useMemo, useState } from "react";
@@ -43,14 +43,19 @@ import type { ImportedDatasetReport } from "../packages/dataset-importer/src/ind
 import type { AdoptionProfileEntry } from "../packages/adoption-registry/src/index.ts";
 import type { ConformancePassportV12 } from "../packages/conformance-passport/src/index.ts";
 import type { MerchantCatalogItemInput } from "../packages/merchant-catalog/src/index.ts";
+import {
+  migrateEnvelopeToV13,
+  type PqAlgorithmSuite,
+} from "../packages/pq-migrator/src/index.ts";
+import { executeTranscriptReplay } from "../packages/transcript-replay/src/index.ts";
 import { COPY } from "./i18n.ts";
 import {
-  createDefaultPersistedStateV12,
-  exportV11RollbackSnapshot,
+  createDefaultPersistedStateV13,
+  exportV12RollbackSnapshot,
   hydrateDiodeToken,
-  loadPersistedStateV12,
-  type PersistedOrionStateV12,
-  savePersistedStateV12,
+  loadPersistedStateV13,
+  type PersistedOrionStateV13,
+  savePersistedStateV13,
   serializeDiodeToken,
   type StoredFederationLeg,
   type StoredPilotConfig,
@@ -96,6 +101,9 @@ import { AdoptionRegistryWorkbench } from "./components/AdoptionRegistryWorkbenc
 import { ConformancePassportWorkbench } from "./components/ConformancePassportWorkbench.tsx";
 import { MerchantCatalogWorkbench } from "./components/MerchantCatalogWorkbench.tsx";
 import { OpenSpecPortalWorkbench } from "./components/OpenSpecPortalWorkbench.tsx";
+import { PqMigratorWorkbench } from "./components/PqMigratorWorkbench.tsx";
+import { TranscriptReplayWorkbench } from "./components/TranscriptReplayWorkbench.tsx";
+import { ZeroTrustAuditorWorkbench } from "./components/ZeroTrustAuditorWorkbench.tsx";
 import { ProvenanceBadge } from "./components/ProvenanceBadge.tsx";
 
 const NAV_DOMAINS: ReadonlyArray<{ readonly indices: readonly number[] }> = [
@@ -103,12 +111,12 @@ const NAV_DOMAINS: ReadonlyArray<{ readonly indices: readonly number[] }> = [
   { indices: [6, 7, 8, 15, 16, 21, 22, 23] },
   { indices: [9, 10, 11, 12, 13, 14, 17, 18, 19] },
   { indices: [20, 24, 25, 26, 27, 28, 29] },
-  { indices: [30, 31, 32, 33, 34, 35, 36, 37, 38] },
+  { indices: [30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41] },
 ];
 
 export default function App() {
-  const [state, setState] = useState<PersistedOrionStateV12>(() =>
-    loadPersistedStateV12()
+  const [state, setState] = useState<PersistedOrionStateV13>(() =>
+    loadPersistedStateV13()
   );
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [openDomains, setOpenDomains] = useState<Record<number, boolean>>({
@@ -120,7 +128,7 @@ export default function App() {
   });
 
   useEffect(() => {
-    savePersistedStateV12(state);
+    savePersistedStateV13(state);
   }, [state]);
 
   const copy = COPY[state.language];
@@ -267,12 +275,12 @@ export default function App() {
   const handleExportRollbackSnapshot = () => {
     const json =
       state.priorSnapshotJson ??
-      JSON.stringify(exportV11RollbackSnapshot(state), null, 2);
+      JSON.stringify(exportV12RollbackSnapshot(state), null, 2);
     const blob = new Blob([json], { type: "application/json;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `orion-parity-rollback-from-v12.json`;
+    a.download = `orion-parity-rollback-from-v13.json`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -280,7 +288,7 @@ export default function App() {
   // Mutating handlers (ALL guarded internally when auditorMode is true)
   const handleResetSandbox = () => {
     if (state.auditorMode) return;
-    const fresh = createDefaultPersistedStateV12();
+    const fresh = createDefaultPersistedStateV13();
     setState({
       ...fresh,
       language: state.language,
@@ -503,7 +511,7 @@ export default function App() {
   };
 
   const handleUpdateHealerSignals = (
-    healerSignals: PersistedOrionStateV12["healerSignals"]
+    healerSignals: PersistedOrionStateV13["healerSignals"]
   ) => {
     if (state.auditorMode) return;
     setState((prev) => ({ ...prev, healerSignals }));
@@ -573,12 +581,38 @@ export default function App() {
     }));
   };
 
+  const handleUpdatePqSuites = (
+    pqSourceSuite: PqAlgorithmSuite,
+    pqTargetSuite: PqAlgorithmSuite
+  ) => {
+    if (state.auditorMode) return;
+    setState((prev) => ({ ...prev, pqSourceSuite, pqTargetSuite }));
+  };
+
+  const replayResult = useMemo(
+    () => executeTranscriptReplay(state.replayTranscript),
+    [state.replayTranscript]
+  );
+
+  const sampleAttestV13Json = useMemo(() => {
+    const sample = migrateEnvelopeToV13({
+      legacySchema: opEnvelope.schema,
+      legacyDigestSha256: opEnvelope.canonicalDigestSha256,
+      sourceSuite: "ED25519_SIM",
+      targetSuite: "ML_DSA_65_SIM",
+      approvedReviewerIds: ["PQ-HW-01", "PQ-HW-02", "PQ-HW-03"],
+      epoch: state.epoch,
+      replayRootSha256: replayResult.headRootSha256,
+    });
+    return JSON.stringify(sample, null, 2);
+  }, [opEnvelope.canonicalDigestSha256, opEnvelope.schema, replayResult.headRootSha256, state.epoch]);
+
   const activeTitle = copy.layerTitles[state.activeTab] ?? copy.layerTitles[0];
   const activeDesc = copy.layerDescs[state.activeTab] ?? copy.layerDescs[0];
   const activeProvenanceLabel =
     state.activeTab === 30
       ? "LIVE_PUBLIC_API"
-      : state.activeTab === 31 || state.activeTab === 33
+      : state.activeTab === 31 || state.activeTab === 33 || state.activeTab === 41
         ? "USER_IMPORTED_FILE"
         : "SANDBOX_DETERMINISTIC";
 
@@ -1275,6 +1309,34 @@ export default function App() {
                   language={state.language}
                   copyLabel={copy.copyPayload}
                   copiedLabel={copy.copied}
+                  downloadLabel={copy.downloadJson}
+                />
+              )}
+              {state.activeTab === 39 && (
+                <PqMigratorWorkbench
+                  language={state.language}
+                  auditorMode={state.auditorMode}
+                  epoch={state.epoch}
+                  legacySchema={opEnvelope.schema}
+                  legacyDigestSha256={opEnvelope.canonicalDigestSha256}
+                  replayRootSha256={replayResult.headRootSha256}
+                  sourceSuite={state.pqSourceSuite}
+                  targetSuite={state.pqTargetSuite}
+                  onUpdateSuites={handleUpdatePqSuites}
+                  downloadLabel={copy.downloadJson}
+                />
+              )}
+              {state.activeTab === 40 && (
+                <TranscriptReplayWorkbench
+                  language={state.language}
+                  auditorMode={state.auditorMode}
+                  baselineSteps={state.replayTranscript}
+                />
+              )}
+              {state.activeTab === 41 && (
+                <ZeroTrustAuditorWorkbench
+                  language={state.language}
+                  sampleBundleJson={sampleAttestV13Json}
                   downloadLabel={copy.downloadJson}
                 />
               )}

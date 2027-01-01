@@ -76,6 +76,9 @@ const mathPackageDirs = [
   "packages/conformance-passport/src",
   "packages/merchant-catalog/src",
   "packages/spec-portal/src",
+  "packages/pq-migrator/src",
+  "packages/transcript-replay/src",
+  "packages/zerotrust-verifier/src",
 ];
 
 const mathPackageSources = [

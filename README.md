@@ -57,7 +57,10 @@ Sovereign Dual-Clearing Substrate (**SDCS-Ω / ORION-PARITY**) — deterministic
 | `packages/conformance-passport` | V12.0 Passport | Offline `op-passport/12.0` builder & verifier binding adapter profile, conformance digest, compatibility score, epoch window, and 3-of-5 human/hardware reviewer approvals |
 | `packages/merchant-catalog` | V12.0 Catalog | Pure `BigInt` dual-value merchant catalog validator comparing `CB` consensus prices vs. provenance-labeled `NCB` market equivalents with `CIRCUIT_BREAKER_OPEN` gating |
 | `packages/spec-portal` | V12.0 Portal | Deterministic bilingual (`EN` / `ID`) Open-Spec compiler emitting schema index (`1.0`–`12.0`), invariant matrix, and integration checklists straight from canonical constants |
-| `web/` & `src/` | UI (V12.0) | Responsive React + TypeScript + Tailwind CSS app with 5 collapsible domains, 39 views, provenance badges, `EN/ID`, `USD/IDR` live/fallback FX toggle, `AUDITOR` lock, and lossless `v1`–`v11` → `v12` migration |
+| `packages/pq-migrator` | V13.0 PQ | Simulation-only crypto-agile migrator (`ED25519_SIM` → `HYBRID_ED25519_ML_DSA_65_SIM` → `ML_DSA_65_SIM`) emitting `op-attest-v13/13.0` with non-downgrade and `3-of-5` quorum enforcement |
+| `packages/transcript-replay` | V13.0 Replay | Bit-exact genesis-to-head `BigInt` state-machine replay verifier flagging any `1n` μPI or taint edit with `ERR_REPLAY_ROOT_DIVERGENCE` |
+| `packages/zerotrust-verifier` | V13.0 Audit | Zero-network offline auditor scanning raw `V1.0–V13.0` JSON bytes for `aiDirectSigning === false`, zero floats, taint monotonicity, reserve gate, and quorum separation |
+| `web/` & `src/` | UI (V13.0) | Responsive React + TypeScript + Tailwind CSS app with 5 collapsible domains, 42 views, provenance badges, `EN/ID`, `USD/IDR` live/fallback FX toggle, `AUDITOR` lock, and lossless `v1`–`v12` → `v13` migration |
 
 ## Commands
 
@@ -92,6 +95,8 @@ pnpm run ecosystem:bridge -- --profile=custom
 pnpm run adoption:audit
 pnpm run passport:verify
 pnpm run catalog:check
+pnpm run pq:migrate
+pnpm run audit:zerotrust
 pnpm run sandbox:simulate -- --amount-micro-pi=1000000 --transition=CB_TO_NCB --currency=IDR
 pnpm run web:build
 ```
